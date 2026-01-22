@@ -1,0 +1,6 @@
+22nd Jan 2026
+-Fastqc of samples
+-Decide trimmer sofware and parameters
+-Decide which aligner and why
+
+
