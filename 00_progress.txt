@@ -1,7 +1,14 @@
 20260122
-	-Fastqc of samples
-	-Decide trimmer sofware and parameters
-	-Decide which aligner and why
-	-Fragment length, sequencing depth, and coverage
-	-Sheep phylogeny
-
+	JU-Fastqc of samples
+	JU-Trimm with cutadapt and parameters
+	JMU-Decide which aligner and why
+		https://www.sciencedirect.com/science/article/pii/S0888754317300204?via%3Dihub
+		https://link.springer.com/article/10.1186/s13059-021-02443-7
+		https://www.frontiersin.org/journals/plant-science/articles/10.3389/fpls.2021.657240/full		
+	JMU-Fragment length, sequencing depth, and coverage
+		llumina Novaseq X Plus
+		flowcell 25B (3 lanes), paired-end 2x150 -> 40-60Gb each FASTQ pair
+	JMU-Sheep phylogeny
+		https://link.springer.com/article/10.1186/s12711-018-0378-x
+		https://pmc.ncbi.nlm.nih.gov/articles/PMC12471190/
+		https://www.mapa.gob.es/dam/mapa/contenido/ganaderia/temas/zootecnia/arca/razas/publicaciones-de-interes/libros/libro_razas_09052022_es.pdf
