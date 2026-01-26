@@ -1,16 +1,29 @@
 20260122
 	JU-Fastqc of samples
 	JU-Trimm with cutadapt and parameters
+	
 	JMU-Decide which aligner and why
 		https://www.sciencedirect.com/science/article/pii/S0888754317300204?via%3Dihub
 		https://link.springer.com/article/10.1186/s13059-021-02443-7
 		https://www.frontiersin.org/journals/plant-science/articles/10.3389/fpls.2021.657240/full		
+	
 	JMU-Fragment length, sequencing depth, and coverage
 		llumina Novaseq X Plus
 		flowcell 25B (3 lanes), paired-end 2x150 -> 40-60Gb each FASTQ pair
+	
 	JMU-Sheep phylogeny
+		
+		Gobierno de Espana, Latxa 81
+                https://www.mapa.gob.es/dam/mapa/contenido/ganaderia/temas/zootecnia/arca/razas/publicaciones-de-interes/libros/libro_razas_09052022_es.pdf
+                
+		Larranaga et al., Latxa / Mannec and Sasi Ardi belongs to churra, apart there is Merino
 		https://link.springer.com/article/10.1186/s12711-018-0378-x
+		
+		Mereu-Pirastru, Asiatic Muflon species
 		https://pmc.ncbi.nlm.nih.gov/articles/PMC12471190/
-		https://www.mapa.gob.es/dam/mapa/contenido/ganaderia/temas/zootecnia/arca/razas/publicaciones-de-interes/libros/libro_razas_09052022_es.pdf
+		
+		Ceccobelli et al., Phylogeny of Metrino
 		https://pmc.ncbi.nlm.nih.gov/articles/PMC10069132/
-		https://pmc.ncbi.nlm.nih.gov/articles/PMC3274507/		
+		
+		Kijas et al., Phylogeny and strong selection
+		https://pmc.ncbi.nlm.nih.gov/articles/PMC3274507/
