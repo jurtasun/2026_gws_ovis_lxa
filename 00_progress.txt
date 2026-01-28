@@ -12,11 +12,11 @@
 	JMU-Fragment length, sequencing depth, and coverage
 		llumina Novaseq X Plus
 		flowcell 25B (3 lanes), paired-end 2x150 -> 40-60Gb each FASTQ pair
-	
+
 	JMU-Sheep phylogeny
 		
 		Gobierno de Espana, Latxa 81
-                https://www.mapa.gob.es/dam/mapa/contenido/ganaderia/temas/zootecnia/arca/razas/publicaciones-de-interes/libros/libro_razas_09052022_es.pdf
+        https://www.mapa.gob.es/dam/mapa/contenido/ganaderia/temas/zootecnia/arca/razas/publicaciones-de-interes/libros/libro_razas_09052022_es.pdf
                 
 		Larranaga et al., Latxa / Mannec and Sasi Ardi belongs to churra, apart there is Merino
 		https://link.springer.com/article/10.1186/s12711-018-0378-x
@@ -31,12 +31,48 @@
 		https://pmc.ncbi.nlm.nih.gov/articles/PMC3274507/
 
 
+
 20260126
 
 	What are and to do with duplicated sequences
-	GC content shoulder: sourmash or fastscreen?
+		Duplicates coputed by kmer screen (10/15-mers) and subset of reads rather than based of allignment metrics.
+		In our case, 10% illumina data are normally technical artifacts.
+
+	GC content shoulder:
+		How were the libraries prepared / how DNA fragmented (physically trough sonication or ennzimatically).
+		Fragments need to be same length, 12 cycles PRC. Then library size selection. 
+		Machine defaults G for "no color" on short sequences ("technical" polyG at end of the shorter reads).
+		Check chemistry on machine (NS2K, NovaSeq, 3-color / 2-color system).
+		Could be shape of the sheep genome.
+		Could be contamination from other species, check with sourmash / fastqscreen.
+
 	Which trimmer to use / which length to trim
-	Why fraqment length is single number in raw, but small increase in trimmed
-	Which adapters to trim, more / others than the Illumina generic?
-	Interpret alingment results
-	
+		Which adapters to trim, more / others than the Illumina generic?
+		--nextseq-trim 20 \ # polyG as garbage and cut it off # -q 20 # generic quality
+		Why fraqment length is single number in raw, but small increase in trimmed
+
+	Interpret alingment results (Check allignment also with BWA / bowtie2)
+
+
+
+20260128
+
+	JU & JM Downaload / study V3 updated reference genome
+	https://ftp.ensembl.org/pub/release-115/gtf/ovis_aries/
+
+	JM Check difference between Ovis Aries and other references
+
+	JM Bibliography and genes of interest
+
+	JU Repeat alignment with updated reference with both Bowtie2 and BWA
+
+	JU Markdup (Samtools & GATK)
+		Address PCR duplicates vs optical duplicates
+			Samtools
+			-d 2500 \ # physical distance (nm) specific for flowcell of machine (check with Nasertic)
+			GATK
+			module avail gatk, same info for physical distance needs to be input
+
+	JU Generate BW (Binary format), better than bedgraph (text-based BED format)
+
+	JU Variant Calling
