@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 
-# JU250117
+# JU260213
 
 # SLURM CONFIG ................................................................
 
@@ -16,7 +16,7 @@
 # README ......................................................................
 
 # Instructions to run from 1_scripts/ directory
-# for r1 in ../2_data/fastq_trimmed/*_R1.trimmed.fastq.gz; do r2="${r1/_R1.trimmed.fastq.gz/_R2.trimmed.fastq.gz}"; sample="$(basename "$r1" _R1.trimmed.fastq.gz)"; sbatch --export=SAMPLE="$sample",R1="$r1",R2="$r2" 4_bwa.q; done
+# for bam in ../2_data/aligned/bwa_ARS-UI_Ramb_v2.0/*.sorted.bam; do sample=$(basename "$bam" .sorted.bam); sbatch --export=SAMPLE="$sample" 6_markdup.q; done
 
 # MODULES .....................................................................
 
@@ -37,8 +37,8 @@ R2="${R2:?R2 not found}"
 SAMPLE="${SAMPLE:?SAMPLE not found}"
 
 # Outputs
-OUT_BAM="${PROJECT_ROOT}/2_data/aligned/bwa"
-OUT_LOG="${PROJECT_ROOT}/3_qc/bwa"
+OUT_BAM="${PROJECT_ROOT}/2_data/aligned/bwa_ARS-UI_Ramb_v2.0"
+OUT_LOG="${PROJECT_ROOT}/3_qc/bwa_ARS-UI_Ramb_v2.0"
 mkdir -p "${OUT_BAM}" "${OUT_LOG}"
 
 # RUN BWA ..................................................................
@@ -70,4 +70,5 @@ samtools flagstat \
   > "${OUT_LOG}/${SAMPLE}.flagstat.txt"
 
 # END .........................................................................
+
 

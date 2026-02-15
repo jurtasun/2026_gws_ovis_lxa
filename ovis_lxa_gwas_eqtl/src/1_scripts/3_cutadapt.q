@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 
-# JU250117
+# JU260117
 
 # SLURM CONFIG ................................................................
 
@@ -44,7 +44,8 @@ cutadapt \
   -n 1 \
   -m 31 \
   --max-n 0 \
-  --nextseq-trim 20 \
+  --nextseq-trim 20 \ # polyG as garbage and cut it off
+  # -q 20 # generic quality
   -o "${OUT_FASTQ}/${SAMPLE}_R1.trimmed.fastq.gz" \
   -p "${OUT_FASTQ}/${SAMPLE}_R2.trimmed.fastq.gz" \
   "${R1}" \

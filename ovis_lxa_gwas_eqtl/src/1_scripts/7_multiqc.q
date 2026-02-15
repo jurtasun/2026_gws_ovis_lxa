@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 
-# JU250117
+# JU26213
 
 # SLURM CONFIG ................................................................
 
@@ -28,8 +28,9 @@ module load py-multiqc/1.15-jtstpap
 PROJECT_ROOT="$(cd .. && pwd)"
 
 # Input/output directories
-QC_DIR="${PROJECT_ROOT}/3_qc/bwa"
-OUTDIR="${PROJECT_ROOT}/3_qc/multiqc_bwa"
+QC_DIR="${PROJECT_ROOT}/3_qc/fastqc_trimmed"
+ALIGNMENT_DIR="${PROJECT_ROOT}/3_qc/bwa_ARS-UI_Ramb_v2.0"
+OUTDIR="${PROJECT_ROOT}/3_qc/multiqc_ARS-UI_Ramb_v2.0"
 mkdir -p "${OUTDIR}"
 
 # RUN MULTIQC .................................................................
@@ -39,11 +40,10 @@ mkdir -p "${OUTDIR}"
 #	"${QC_DIR}"
 
 multiqc \
-	--outdir ../3_qc/multiqc_all \
-	../3_qc/fastqc_raw \
-	../3_qc/fastqc_trimmed \
-	../3_qc/bwa
-
+	--outdir "${OUTDIR}" \
+	"${QC1_DIR}" \
+	"${QC_ALIGNMENT_DIR}" \
+	--interactive
 
 # END .........................................................................
 

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 
-# JU250117
+# JU260117
 
 # SLURM CONFIG ................................................................
 
@@ -29,7 +29,7 @@ module load samtools/1.19
 PROJECT_ROOT="$(cd .. && pwd)"
 
 # Reference
-REF="${PROJECT_ROOT}/2_data/reference_genomes/Ovis_aries/ARS-UI_Ramb_v2.0/index/bwa/ARS-UI_Ramb_v2.0.fa.gz"
+REF="${PROJECT_ROOT}/2_data/reference_genomes/Ovis_aries/ARS-UI_Ramb_v3.0/index/bwa/ARS-UI_Ramb_v3.0.fa.gz"
 
 # Inputs
 R1="${R1:?R1 not found}"
@@ -37,7 +37,7 @@ R2="${R2:?R2 not found}"
 SAMPLE="${SAMPLE:?SAMPLE not found}"
 
 # Outputs
-OUT_BAM="${PROJECT_ROOT}/2_data/aligned/bwa"
+OUT_BAM="${PROJECT_ROOT}/2_data/aligned/bwa_ARS-UI_Ramb_v3.0"
 OUT_LOG="${PROJECT_ROOT}/3_qc/bwa"
 mkdir -p "${OUT_BAM}" "${OUT_LOG}"
 
