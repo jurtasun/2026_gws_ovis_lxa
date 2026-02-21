@@ -10,15 +10,17 @@
 #SBATCH --ntasks=1
 #SBATCH --cpus-per-task=8
 #SBATCH --mem=16G
-#SBATCH --time=0-24:00:00
+#SBATCH --time=0-48:00:00
 #SBATCH --output=logs/slurm-bwa-%j.log
 
 # README ......................................................................
 
 # Instructions to run from 1_scripts/ directory
-# for r1 in ../2_data/fastq_trimmed/*_R1.trimmed.fastq.gz; do r2="${r1/_R1.trimmed.fastq.gz/_R2.trimmed.fastq.gz}"; sample="$(basename "$r1" _R1.trimmed.fastq.gz)"; sbatch --export=SAMPLE="$sample",R1="$r1",R2="$r2" 4_bwa.q; done
+# for r1 in ../2_data/fastq_trimmed/*_R1.trimmed.fastq.gz; do r2="${r1/_R1.trimmed.fastq.gz/_R2.trimmed.fastq.gz}"; sample="$(basename "$r1" _R1.trimmed.fastq.gz)"; out="../2_data/aligned/bwa_ARS-UI_Ramb_v3.0/${sample}.sorted.bam"; [[ -f "$out" ]] && echo "$sample already done — skipping" || sbatch --export=SAMPLE="$sample",R1="$r1",R2="$r2" 05_bwa.q; done
 
 # MODULES .....................................................................
+
+set -euo pipefail
 
 module load bwa/0.7.17
 module load samtools/1.19
@@ -56,7 +58,7 @@ bwa mem \
 # Samtools sort: convert SAM to coordinate-sorted BAM
 samtools sort \
   -@ 4 \
-  -m 1G \
+  -m 2G \
   -T "${OUT_BAM}/${SAMPLE}.tmp" \
   -o "${OUT_BAM}/${SAMPLE}.sorted.bam"
 
@@ -70,4 +72,3 @@ samtools flagstat \
   > "${OUT_LOG}/${SAMPLE}.flagstat.txt"
 
 # END .........................................................................
-

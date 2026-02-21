@@ -1,58 +1,49 @@
 ovis_lxa_gwas_eqlt/
-│
-├── 00_config/
-│   ├── sample_annot.tsv          # Sample IDs, sex, batch, covariates
-│   ├── phenotype.tsv             # Traits / phenotypes
-│   ├── contrasts.tsv             # Trait contrasts / models
-│   └── genome.yaml               # Reference genome, build, ploidy
-│
-├── 01_scripts/
-│   ├── 00_validate_samples.py    # Check sample/phenotype consistency
-│   ├── 01_genotype_qc.q          # Variant & sample QC
-│   ├── 02_relatedness_pca.q      # PCA, kinship, population structure
-│   ├── 03_filter_variants.q      # MAF, missingness, HWE filtering
-│   ├── 04_association_test.q     # GWAS (linear / mixed models)
-│   ├── 05_multiple_testing.q     # Bonferroni / FDR correction
-│   ├── 06_manhattan_plots.R      # Manhattan & QQ plots
-│   └── 07_summary_tables.py      # Lead SNPs, loci summaries
-│
-├── 02_data/
-│   ├── raw/
-│   │   └── genotypes/
-│   │       ├── cohort.vcf.gz     # Input VCF / BCF
-│   │       └── cohort.bim/fam/bed
-│   │
-│   ├── qc/
-│   │   ├── samples_pass.tsv
-│   │   └── variants_pass.tsv
-│   │
-│   ├── filtered/
-│   │   └── genotypes/
-│   │       └── cohort.filtered.vcf.gz
-│   │
-│   └── association/
-│       ├── per_trait/
-│       └── per_chromosome/
-│
-├── 03_qc/
-│   ├── sample_qc/
-│   │   ├── missingness.tsv
-│   │   ├── heterozygosity.tsv
-│   │   └── sex_check.tsv
-│   │
-│   ├── variant_qc/
-│   │   ├── maf_distribution.tsv
-│   │   └── hwe_stats.tsv
-│   │
-│   └── population_structure/
-│       ├── pca.eigenvec
-│       └── kinship_matrix.tsv
-│
-├── results_gwas/
-│   ├── summary_statistics.tsv
-│   ├── significant_loci.tsv
-│   ├── manhattan.png
-│   └── qqplot.png
-│
-└── work/                         # Temporary files / scratch
 
+20260221
+
+    Check permissions and extra file attributes
+
+        xattr filename; xattr *q
+        chmod -R 777 file.q # everyone can read, write, execute permissions 
+        chmod -R 755 file.sh # owner can read, write, execute; group and others can read, execute
+        chmod -R 640 file.txt # owner can read, write; group can read; others have no access
+
+
+    Prepare for VC: Check allignment and deduplication results
+
+        # Define BAM path for convenience
+        BAM=../2_data/aligned/bwa_ARS-UI_Ramb_v3.0_markdup/OV-BEZ3615_S60.sorted.markdup.bam
+
+        # Check read groups (SM tag required for joint calling)
+        samtools view -H $BAM | grep ^@RG
+
+        # Confirm duplicates were properly marked
+        grep duplicate ../2_data/aligned/bwa_ARS-UI_Ramb_v3.0_markdup/OV-BEZ3615_S60.markdup.flagstat.txt
+
+        # Run flagstat on compute node (avoid heavy I/O on login node)
+        srun -c 4 --mem=4G --time=00:10:00 samtools flagstat $BAM
+
+        # Count reads with mapping quality ≥ 20 (usable reads)
+        samtools view -c -q 20 $BAM
+
+        # Count total aligned reads
+        samtools view -c $BAM
+
+		
+    Prepare for VC: Uncompress fasta and prepare dictionary
+
+        # Navigate to the reference genome directory
+        cd ../2_data/reference_genomes/Ovis_aries/ARS-UI_Ramb_v3.0/sequence/
+
+        # Uncompress the reference FASTA (GATK requires uncompressed .fa)
+        gunzip ARS-UI_Ramb_v3.0.fa.gz
+
+        # Generate FASTA index (.fai) required by GATK and samtools
+        samtools faidx ARS-UI_Ramb_v3.0.fa
+
+        # Load GATK module
+        module load gatk
+
+        # Create sequence dictionary (.dict) required by GATK
+        gatk CreateSequenceDictionary -R ARS-UI_Ramb_v3.0.fa

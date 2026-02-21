@@ -76,3 +76,13 @@
 	JU Generate BW (Binary format), better than bedgraph (text-based BED format)
 
 	JU Variant Calling
+
+
+
+20260221
+
+    Check permissions and extra file attributes
+	Prepare for VC: Check allignment and deduplication results
+	Prepare for VC: Uncompress fasta and prepare dictionary
+	Run 08_gatk_haplotype_caller.q, 09_gatk_joint_genotyping.q, 10_gatk_variant_filtering.q
+	

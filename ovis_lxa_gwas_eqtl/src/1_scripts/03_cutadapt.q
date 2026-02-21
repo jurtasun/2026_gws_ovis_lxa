@@ -16,9 +16,11 @@
 # README ......................................................................
 
 # Instructions to run from 1_scripts/ directory
-# for r1 in ../2_data/fastq_raw/*_R1_001.fastq.gz; do r2="${r1/_R1_/_R2_}"; sample="$(basename "$r1" _R1_001.fastq.gz)"; sbatch --export=SAMPLE="$sample",R1="$r1",R2="$r2" 3_cutadapt.q; done
+# for r1 in ../2_data/fastq_raw/*_R1_001.fastq.gz; do r2="${r1/_R1_/_R2_}"; sample="$(basename "$r1" _R1_001.fastq.gz)"; sbatch --export=SAMPLE="$sample",R1="$r1",R2="$r2" 03_cutadapt.q; done
 
 # MODULES .....................................................................
+
+set -euo pipefail
 
 module load py-cutadapt/4.7
 

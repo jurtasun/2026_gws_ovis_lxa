@@ -16,9 +16,11 @@
 # README ......................................................................
 
 # Instructions to run from 1_scripts/ directory
-# for fq in ../2_data/fastq_trimmed/*.fastq.gz; do sbatch --export=FASTQ="$fq" 2_fastqc.q; done
+# for fq in ../2_data/fastq_trimmed/*.fastq.gz; do sbatch --export=FASTQ="$fq" 02_fastqc.q; done
 
 # MODULES .....................................................................
+
+set -euo pipefail
 
 module load fastqc/0.12.1
 

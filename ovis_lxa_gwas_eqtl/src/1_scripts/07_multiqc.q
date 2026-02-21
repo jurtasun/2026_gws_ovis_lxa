@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 
-# JU26213
+# JU2026213
 
 # SLURM CONFIG ................................................................
 
@@ -16,9 +16,11 @@
 # README ......................................................................
 
 # Instructions to run from 1_scripts/ directory
-# sbatch 5_multiqc.q
+# sbatch 07_multiqc.q
 
 # MODULES .....................................................................
+
+set -euo pipefail
 
 module load py-multiqc/1.15-jtstpap
 
@@ -46,4 +48,3 @@ multiqc \
 	--interactive
 
 # END .........................................................................
-
