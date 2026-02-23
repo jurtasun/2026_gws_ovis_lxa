@@ -1,6 +1,21 @@
 ovis_lxa_gwas_eqlt/
 
+
+
 20260221
+
+
+    Generate a sourmash comparison matrix:
+
+        # Compute pairwise similarity matrix from all sourmash signatures
+        sourmash compare *.sig -o sourmash_compare.npz
+
+        # Generate a heatmap plot from the similarity matrix
+        sourmash plot sourmash_compare.npz
+
+        # Export similarity matrix as CSV for MultiQC / downstream analysis
+        sourmash compare *.sig --csv sourmash_compare.csv
+
 
     Check permissions and extra file attributes
 
