@@ -81,8 +81,16 @@
 
 20260221
 
-    Check permissions and extra file attributes
-	Prepare for VC: Check allignment and deduplication results
-	Prepare for VC: Uncompress fasta and prepare dictionary
-	Run 08_gatk_haplotype_caller.q, 09_gatk_joint_genotyping.q, 10_gatk_variant_filtering.q
-	
+	Genomic contamination:
+		Interprent shoulder and sourmash
+
+	Alingment:
+		Biological meaning of duplicates / uniquely mapped
+		In the marked dup, are duplicates removed or just flagged
+		Read multiqc of both and compare M seq
+
+
+	Prepare for VC:
+		Interpret 08_gatk_haplotype_caller
+		Prepare for 09_gatk_joint_genotyping.q, 10_gatk_variant_filtering.q
+		How to visualize, present, explore [...]
