@@ -9,7 +9,7 @@
 #SBATCH --qos=qos_batch
 #SBATCH --ntasks=1
 #SBATCH --cpus-per-task=8
-#SBATCH --mem=32G
+#SBATCH --mem=36G
 #SBATCH --time=1-12:00:00
 #SBATCH --output=logs/slurm-gatk-hc-%j.log
 
@@ -39,18 +39,41 @@ mkdir -p "${OUT_DIR}"
 
 OUT_GVCF="${OUT_DIR}/${SAMPLE}.g.vcf.gz"
 
+# Skip if present
+[[ -f "$OUT_GVCF" ]] && { echo "Output exists, skipping $SAMPLE"; exit 0; }
+
+TMPDIR_LOCAL="${TMPDIR:-/tmp}/${SAMPLE}_hc"
+mkdir -p "$TMPDIR_LOCAL"
+
+TMP_GVCF="${TMPDIR_LOCAL}/${SAMPLE}.g.vcf.gz"
+
 # VARIANT CALLING .............................................................
 
 # Fail early if input BAM or reference genome file is missing
 [[ -f "$BAM" ]] || { echo "Missing BAM for $SAMPLE"; exit 1; }
 [[ -f "$REF" ]] || { echo "Missing reference"; exit 1; }
 
+# Check BAM integrity
+samtools quickcheck -v "$BAM" || { echo "Corrupt BAM for $SAMPLE"; exit 1; }
+
 # VCF stands for Variant Call Format, a standardized text format for storing genomic variant information (SNPs, indels, genotypes, annotations)
-gatk --java-options "-Xmx28G" HaplotypeCaller \
+gatk --java-options "-Xmx30G" HaplotypeCaller \
     -R "${REF}" \
     -I "${BAM}" \
-    -O "${OUT_GVCF}" \
+    -O "${TMP_GVCF}" \
     -ERC GVCF \
-    --native-pair-hmm-threads 8
+    --native-pair-hmm-threads 8 \
+    --tmp-dir "$TMPDIR_LOCAL"
+
+# VALIDATION ..................................................................
+
+# Validate output (fail if truncated)
+gunzip -t "${TMP_GVCF}" || { echo "Corrupt GVCF for $SAMPLE"; exit 1; }
+
+# Move to final location only if valid
+mv "${TMP_GVCF}" "${OUT_GVCF}"
+
+# Remove tmp directory
+rm -rf "$TMPDIR_LOCAL"
 
 # END .........................................................................

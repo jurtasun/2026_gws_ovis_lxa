@@ -27,6 +27,18 @@ module load bcftools
 
 # SETTINGS ....................................................................
 
+
+# filter to some >< q-value (.) -10log10P (...)
+
+
+
+
+
+
+
+
+
+
 set -euo pipefail
 
 PROJECT_ROOT="$(cd .. && pwd)"

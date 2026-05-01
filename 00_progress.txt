@@ -81,16 +81,39 @@
 
 20260221
 
+	Check diff on Mseqs %dup: trimmed vs raw, not from v2 to v3
+	@LH00796:25:232C5HLT4:2:1101:2958:1056 2:N:0:AATGTTCT+AGGTGACT check position info for id opctical info (...)
+	Optical dup removal in both RNA/expression and WGS, but PCR dup can be better distinguished "clearer" in WGS 
+	High GC / AT don't get PCR weel (...)
+
 	Genomic contamination:
 		Interprent shoulder and sourmash
 
 	Alingment:
 		Biological meaning of duplicates / uniquely mapped
+			Illumina 13 cycles of PCR. PE read identical, much more likely from PCR apm than actually same fragment.
+
 		In the marked dup, are duplicates removed or just flagged
 		Read multiqc of both and compare M seq
 
+	samtools markdup -help
+  	-r Remove duplicate reads
 
 	Prepare for VC:
 		Interpret 08_gatk_haplotype_caller
 		Prepare for 09_gatk_joint_genotyping.q, 10_gatk_variant_filtering.q
 		How to visualize, present, explore [...]
+
+		-10PlogP, probability of error (...)
+		Penetrant 100% or 50% in diploid / haploid SNPs (both chromosoms)
+
+		samtools VC
+		
+20260501
+
+	Repeat GATK haplotype caller with integrity check
+	Prepare for GATK joint genotyping
+	Prepare for amazing enTcuentro con sidra	
+
+	
+	
