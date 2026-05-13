@@ -26,8 +26,6 @@ module load gatk
 
 # SETTINGS ....................................................................
 
-set -euo pipefail
-
 PROJECT_ROOT="$(cd .. && pwd)"
 
 REF="${PROJECT_ROOT}/2_data/reference_genomes/Ovis_aries/ARS-UI_Ramb_v3.0/sequence/ARS-UI_Ramb_v3.0.fa"

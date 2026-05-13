@@ -27,8 +27,6 @@ module load samtools
 
 # SETTINGS ....................................................................
 
-set -euo pipefail
-
 PROJECT_ROOT="$(cd .. && pwd)"
 
 REF="${PROJECT_ROOT}/2_data/reference_genomes/Ovis_aries/ARS-UI_Ramb_v3.0/sequence/ARS-UI_Ramb_v3.0.fa"
@@ -42,10 +40,15 @@ OUT_GVCF="${OUT_DIR}/${SAMPLE}.g.vcf.gz"
 # Skip if present
 [[ -f "$OUT_GVCF" ]] && { echo "Output exists, skipping $SAMPLE"; exit 0; }
 
-TMPDIR_LOCAL="${TMPDIR:-/tmp}/${SAMPLE}_hc"
+# TMPDIR_LOCAL="${TMPDIR:-/tmp}/${SAMPLE}_hc" # default tmpdir on scratch, no space enough
+TMPDIR_LOCAL="${OUT_DIR}/${SAMPLE}_hc_tmp" # directly on outdir
 mkdir -p "$TMPDIR_LOCAL"
 
-TMP_GVCF="${TMPDIR_LOCAL}/${SAMPLE}.g.vcf.gz"
+# Always clean up on exit (free space regardless of success or failure)
+trap 'rm -rf "$TMPDIR_LOCAL" "$TMP_GVCF"' EXIT
+
+# TMP_GVCF="${TMPDIR_LOCAL}/${SAMPLE}.g.vcf.gz" # default tmpdir is scratch, no space enough
+TMP_GVCF="${OUT_DIR}/${SAMPLE}.g.vcf.gz.tmp.gz" # directly on outdir
 
 # VARIANT CALLING .............................................................
 
@@ -72,8 +75,5 @@ gunzip -t "${TMP_GVCF}" || { echo "Corrupt GVCF for $SAMPLE"; exit 1; }
 
 # Move to final location only if valid
 mv "${TMP_GVCF}" "${OUT_GVCF}"
-
-# Remove tmp directory
-rm -rf "$TMPDIR_LOCAL"
 
 # END .........................................................................
