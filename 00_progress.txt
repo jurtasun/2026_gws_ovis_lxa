@@ -86,12 +86,12 @@
 	Optical dup removal in both RNA/expression and WGS, but PCR dup can be better distinguished "clearer" in WGS 
 	High GC / AT don't get PCR weel (...)
 
-	Genomic contamination:
+	Genomic contamination: 
 		Interprent shoulder and sourmash
 
 	Alingment:
 		Biological meaning of duplicates / uniquely mapped
-			Illumina 13 cycles of PCR. PE read identical, much more likely from PCR apm than actually same fragment.
+		Illumina 13 cycles of PCR. PE read identical, much more likely from PCR apm than actually same fragment.
 
 		In the marked dup, are duplicates removed or just flagged
 		Read multiqc of both and compare M seq
@@ -99,7 +99,55 @@
 	samtools markdup -help
   	-r Remove duplicate reads
 
-	Prepare for VC:
+    Generate a sourmash comparison matrix:
+
+        # Compute pairwise similarity matrix from all sourmash signatures
+        sourmash compare *.sig -o sourmash_compare.npz
+
+        # Generate a heatmap plot from the similarity matrix
+        sourmash plot sourmash_compare.npz
+
+        # Export similarity matrix as CSV for MultiQC / downstream analysis
+        sourmash compare *.sig --csv sourmash_compare.csv
+
+
+    Check permissions and extra file attributes
+
+        xattr filename; xattr *q
+        chmod -R 777 file.q # everyone can read, write, execute permissions 
+        chmod -R 755 file.sh # owner can read, write, execute; group and others can read, execute
+        chmod -R 640 file.txt # owner can read, write; group can read; others have no access
+
+
+    Prepare for VC: Check allignment and deduplication results
+
+        # Define BAM path for convenience
+        BAM=../2_data/aligned/bwa_ARS-UI_Ramb_v3.0_markdup/OV-BEZ3615_S60.sorted.markdup.bam
+
+        # Check read groups (SM tag required for joint calling)
+        samtools view -H $BAM | grep ^@RG
+
+        # Confirm duplicates were properly marked
+        grep duplicate ../2_data/aligned/bwa_ARS-UI_Ramb_v3.0_markdup/OV-BEZ3615_S60.markdup.flagstat.txt
+
+        # Run flagstat on compute node (avoid heavy I/O on login node)
+        srun -c 4 --mem=4G --time=00:10:00 samtools flagstat $BAM
+
+        # Count reads with mapping quality ≥ 20 (usable reads)
+        samtools view -c -q 20 $BAM
+
+        # Count total aligned reads
+        samtools view -c $BAM
+
+
+20260501
+
+	Repeat GATK haplotype caller with integrity check
+	Prepare for GATK joint genotyping
+	Prepare for amazing enTcuentro con sidra	
+
+	Prepare for VC (I):
+
 		Interpret 08_gatk_haplotype_caller
 		Prepare for 09_gatk_joint_genotyping.q, 10_gatk_variant_filtering.q
 		How to visualize, present, explore [...]
@@ -109,11 +157,22 @@
 
 		samtools VC
 		
-20260501
 
-	Repeat GATK haplotype caller with integrity check
-	Prepare for GATK joint genotyping
-	Prepare for amazing enTcuentro con sidra	
+    Prepare for VC (II): 
+		
+		Uncompress fasta and prepare dictionary
 
-	
-	
+        # Navigate to the reference genome directory
+        cd ../2_data/reference_genomes/Ovis_aries/ARS-UI_Ramb_v3.0/sequence/
+
+        # Uncompress the reference FASTA (GATK requires uncompressed .fa)
+        gunzip ARS-UI_Ramb_v3.0.fa.gz
+
+        # Generate FASTA index (.fai) required by GATK and samtools
+        samtools faidx ARS-UI_Ramb_v3.0.fa
+
+        # Load GATK module
+        module load gatk
+
+        # Create sequence dictionary (.dict) required by GATK
+        gatk CreateSequenceDictionary -R ARS-UI_Ramb_v3.0.fa

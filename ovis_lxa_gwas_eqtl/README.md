@@ -18,7 +18,7 @@
 
 - `SelectVariants`: splits SNPs and indels into separate files because they have different error profiles and need different thresholds. Mixing them would mean either over-filtering one or under-filtering the other.
 
-- `VariantFiltration` (SNPs): applies thresholds on quality metrics: QD (quality normalised by depth, low = poor evidence), FS (strand bias, high = one strand dominates which suggests artefact), MQ (mapping quality of reads supporting the variant), MQRankSum and ReadPosRankSum (comparing ref vs alt reads — if alt reads systematically have worse mapping or cluster at read ends, likely artefact).
+- `VariantFiltration` (SNPs): applies thresholds on quality metrics: QD (quality normalised by depth, low = poor evidence), FS (strand bias, high = one strand dominates which suggests artefact), MQ (mapping quality of reads supporting the variant), MQRankSum and ReadPosRankSum (comparing ref vs alt reads. if alt reads systematically have worse mapping or cluster at read ends, likely artefact).
 
 - `VariantFiltration` (indels): same idea but looser thresholds on fewer metrics because indels are noisier by nature and the same strict thresholds would remove too many real variants.
 
