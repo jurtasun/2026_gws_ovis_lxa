@@ -8,9 +8,9 @@
 #SBATCH --partition=cpu
 #SBATCH --qos=qos_batch
 #SBATCH --ntasks=1
-#SBATCH --cpus-per-task=8
+#SBATCH --cpus-per-task=16
 #SBATCH --mem=36G
-#SBATCH --time=1-12:00:00
+#SBATCH --time=3-00:00:00
 #SBATCH --output=logs/slurm-gatk-hc-%j.log
 
 # README ......................................................................
