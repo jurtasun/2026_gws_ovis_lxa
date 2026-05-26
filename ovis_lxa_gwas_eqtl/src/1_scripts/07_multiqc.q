@@ -27,7 +27,7 @@ module load py-multiqc/1.15-jtstpap
 # PATHS .......................................................................
 
 PROJECT_ROOT="$(cd .. && pwd)"
-OUTDIR="${PROJECT_ROOT}/3_qc/multiqc_ARS-UI_Ramb_v3.0"
+OUTDIR="${PROJECT_ROOT}/3_qc/multiqc_ARS-UI_Ramb_v2.0"
 mkdir -p "${OUTDIR}"
 
 # RUN MULTIQC .................................................................
@@ -35,7 +35,7 @@ mkdir -p "${OUTDIR}"
 multiqc \
     "${PROJECT_ROOT}/3_qc/fastqc_trimmed" \
     "${PROJECT_ROOT}/3_qc/sourmash" \
-    "${PROJECT_ROOT}/3_qc/alignment_v3" \
+    "${PROJECT_ROOT}/3_qc/alignment_v2" \
     --outdir "${OUTDIR}" \
     --interactive
 

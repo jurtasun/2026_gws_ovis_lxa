@@ -68,7 +68,6 @@ samtools sort \
 # 4. Mark duplicates
 samtools markdup \
   -@ "${SLURM_CPUS_PER_TASK}" \
-	# -d 2500 \ # physical distance (nm) specific for flowcell of machine (check with Nasertic)
   "${OUT_DIR}/${SAMPLE}.coordsort.bam" \
   "${OUT_BAM}"
 
