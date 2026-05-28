@@ -71,6 +71,7 @@ gatk VariantFiltration \
     -O "${SNP_FILTERED}" \
     --filter-name "QD_lt_2" --filter-expression "QD < 2.0" \
     --filter-name "FS_gt_60" --filter-expression "FS > 60.0" \
+    --filter-name "SOR_gt_3" --filter-expression "SOR > 3.0" \
     --filter-name "MQ_lt_40" --filter-expression "MQ < 40.0" \
     --filter-name "MQRankSum_lt_-12.5" --filter-expression "MQRankSum < -12.5" \
     --filter-name "ReadPosRankSum_lt_-8" --filter-expression "ReadPosRankSum < -8.0"
@@ -83,11 +84,16 @@ gatk VariantFiltration \
     -O "${INDEL_FILTERED}" \
     --filter-name "QD_lt_2" --filter-expression "QD < 2.0" \
     --filter-name "FS_gt_200" --filter-expression "FS > 200.0" \
+    --filter-name "SOR_gt_10" --filter-expression "SOR > 10.0" \
     --filter-name "ReadPosRankSum_lt_-20" --filter-expression "ReadPosRankSum < -20.0"
 
 # MERGE BACK AND REMOVE FILTERED SITES ........................................
 
-bcftools concat -a "${SNP_FILTERED}" "${INDEL_FILTERED}" -Oz -o "${FINAL_VCF}"
+bcftools concat -a "${SNP_FILTERED}" "${INDEL_FILTERED}" \
+    | bcftools sort \
+    | bcftools filter --set-GTs . --include 'FMT/GQ >= 20 & FMT/DP >= 5' \
+    | bcftools view --apply-filters PASS --min-ac 1 \
+    -Oz -o "${FINAL_VCF}"
 
 bcftools index -t "${FINAL_VCF}"
 

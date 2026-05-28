@@ -37,6 +37,12 @@
 	What are and to do with duplicated sequences
 		Duplicates coputed by kmer screen (10/15-mers) and subset of reads rather than based of allignment metrics.
 		In our case, 10% illumina data are normally technical artifacts.
+		- colony prep steps does ~10pcr cycles on each read, ideally ON THE SAME SPOT (polony), if this happens somewhere else,
+		we'll have the same seq in different parts of the flow cell (PCR DUPLICATES).
+		- optic effect of the glass flowcell can read one detection spot as two spots (OPTICAL DUPLICATES)
+		tRNA are small, most reads will look the same but it's real data, not duplicated. In WGS, duplicates can me removed,
+		but not in rnaseq because it would modify the original count data (some indentical transcripts because of natural high expression)
+		samtools removedups and REMOVE, not MARK them, then work with the duplicates removed.
 
 	GC content shoulder:
 		How were the libraries prepared / how DNA fragmented (physically trough sonication or ennzimatically).
@@ -52,6 +58,12 @@
 		Why fraqment length is single number in raw, but small increase in trimmed
 
 	Interpret alingment results (Check allignment also with BWA / bowtie2)
+	- reads names structure: @machine id, flowcell id, flocell x_y location of the read name
+	
+	Mseq, what is it and why different between v2 and v3  genomes?:
+		Mseq (million of sequences), used untrimmed and unfiltered fastqs to see how/if Mseq changes
+
+
 
 
 
@@ -176,3 +188,39 @@
 
         # Create sequence dictionary (.dict) required by GATK
         gatk CreateSequenceDictionary -R ARS-UI_Ramb_v3.0.fa
+
+20260527
+
+	Filters used on script 10_gatk_variant_filtering:
+		- QD < 2: quality divided by depth. Corrects for higher scores at high-coverage
+		sites (locations with more reads). Below 2 is unreliable regardless of coverage.
+		- FS > 60 (SNPs) / > 200 (indels): strand bias. Variant should appear on both
+		read directions. Indels get a looser threshold because they naturally show
+		more strand asymmetry.
+		- SOR > 3 (SNPs) / > 10 (indels): also measures strand bias, more reliable
+		than FS when depth is uneven between strands.
+		- MQ < 40 (SNPs only): average mapping quality of reads carrying the variant.
+		Not used for indels as indel callers handle this internally.
+		- MQRankSum < -12.5 (SNPs only): alt reads map worse than ref reads, suggesting
+		the alt allele comes from misplaced reads. Not used for indels, same reason
+		as MQ.
+		- ReadPosRankSum < -8 (SNPs) / < -20 (indels): variant only appears at read
+		ends where errors are common. Looser threshold for indels as they align
+		toward read centres more naturally.
+		- GQ < 20 per sample: individual genotype confidence below 1% error rate is
+		set to missing.
+		- DP < 5 per sample: fewer than 5 reads per individual is set to missing.
+
+	Added from previous version:
+		- SOR filter added to SNP and indel blocks.
+		- Per-sample GQ and DP filtering added to merge step.
+		- --apply-filters PASS added to merge step, original tag didn't remove these variants.
+		- bcftools sort added to merge step, required for correct indexing.
+	
+	NOTE FOR LATER - mitochondrial variants:
+		The reference genome (ARS-UI_Ramb_v3.0) includes the mitochondrial contig NC_001941.1.
+		GATK was run with --sample-ploidy 2, but mitochondria are haploid, so mito variant calls
+		are not reliable (hereto calls will be meaningles), and Qual scores will be off because 
+		they were calculated assuming two allele copies competing.
+		The final VCF contains these variants, filter them out before downstream analysis with:
+		bcftools view --targets "^NC_001941.1" cohort.filtered.vcf.gz (or manually with custome script).
