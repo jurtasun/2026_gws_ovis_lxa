@@ -65,8 +65,6 @@
 
 
 
-
-
 20260128
 
 	JU & JM Downaload / study V3 updated reference genome
@@ -152,6 +150,7 @@
         samtools view -c $BAM
 
 
+
 20260501
 
 	Repeat GATK haplotype caller with integrity check
@@ -189,6 +188,8 @@
         # Create sequence dictionary (.dict) required by GATK
         gatk CreateSequenceDictionary -R ARS-UI_Ramb_v3.0.fa
 
+
+
 20260527
 
 	Filters used on script 10_gatk_variant_filtering:
@@ -224,3 +225,11 @@
 		they were calculated assuming two allele copies competing.
 		The final VCF contains these variants, filter them out before downstream analysis with:
 		bcftools view --targets "^NC_001941.1" cohort.filtered.vcf.gz (or manually with custome script).
+
+
+
+20260530
+
+	Final step 10_gatk_variant_filtering.q failed, edit and resubmit with more resources.
+	Add -T "${FILTER_DIR}/tmp" flag to tell bcftools sort to use your NFS storage for temp files instead of /tmp. Then resubmit.
+	

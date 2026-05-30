@@ -90,7 +90,7 @@ gatk VariantFiltration \
 # MERGE BACK AND REMOVE FILTERED SITES ........................................
 
 bcftools concat -a "${SNP_FILTERED}" "${INDEL_FILTERED}" \
-    | bcftools sort \
+    | bcftools sort -T "${FILTER_DIR}/tmp" \
     | bcftools filter --set-GTs . --include 'FMT/GQ >= 20 & FMT/DP >= 5' \
     | bcftools view --apply-filters PASS --min-ac 1 \
     -Oz -o "${FINAL_VCF}"
