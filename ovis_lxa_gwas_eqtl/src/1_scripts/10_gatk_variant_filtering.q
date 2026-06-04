@@ -27,22 +27,23 @@ module load bcftools
 
 # SETTINGS ....................................................................
 
+# Root and input / output paths
 PROJECT_ROOT="$(cd .. && pwd)"
-
 REF="${PROJECT_ROOT}/2_data/reference_genomes/Ovis_aries/ARS-UI_Ramb_v3.0/sequence/ARS-UI_Ramb_v3.0.fa"
-
 JOINT_DIR="${PROJECT_ROOT}/4_variants/joint"
 FILTER_DIR="${PROJECT_ROOT}/4_variants/filtered"
+
+# Ensure tmp exists for intermediate files
 mkdir -p "${FILTER_DIR}"
+TMPDIR_SORT="${FILTER_DIR}/tmp"
+mkdir -p "${TMPDIR_SORT}"
 
+# Paths for filtered files
 RAW_VCF="${JOINT_DIR}/cohort.raw.vcf.gz"
-
 SNP_VCF="${FILTER_DIR}/cohort.snps.vcf.gz"
 INDEL_VCF="${FILTER_DIR}/cohort.indels.vcf.gz"
-
 SNP_FILTERED="${FILTER_DIR}/cohort.snps.filtered.vcf.gz"
 INDEL_FILTERED="${FILTER_DIR}/cohort.indels.filtered.vcf.gz"
-
 FINAL_VCF="${FILTER_DIR}/cohort.filtered.vcf.gz"
 
 # FAIL EARLY ...................................................................

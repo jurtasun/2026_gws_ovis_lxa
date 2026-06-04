@@ -5,12 +5,12 @@
 # SLURM CONFIG ................................................................
 
 #SBATCH --job-name=gatk_joint
-#SBATCH --partition=cpu
+#SBATCH --partition=hmem
 #SBATCH --qos=qos_batch
 #SBATCH --ntasks=1
-#SBATCH --cpus-per-task=8
-#SBATCH --mem=64G
-#SBATCH --time=2-00:00:00
+#SBATCH --cpus-per-task=32
+#SBATCH --mem=128G
+#SBATCH --time=3-00:00:00
 #SBATCH --output=logs/slurm-gatk-joint-%j.log
 
 # README ......................................................................
@@ -55,19 +55,19 @@ ls ${GVCF_DIR}/*.g.vcf.gz | \
 # Skip if GenomicsDB already exists (avoids overwrite on resubmission)
 if [[ ! -d "$GENOMICSDB" ]]; then
     # Import per-sample GVCFs into GenomicsDB (requires intervals to define genomic scope)
-    gatk --java-options "-Xmx60G" GenomicsDBImport \
-        --genomicsdb-workspace-path "${GENOMICSDB}" \
-        --sample-name-map "${SAMPLE_MAP}" \
-        --intervals "${INTERVALS}" \
-        --reader-threads 8
+    gatk --java-options "-Xmx120G" GenomicsDBImport \
+	 --reader-threads 32 \
+	 --genomicsdb-workspace-path "${GENOMICSDB}" \
+         --sample-name-map "${SAMPLE_MAP}" \
+         --intervals "${INTERVALS}"
 else
     echo "GenomicsDB exists, skipping import"
 fi
 
 # Perform joint genotyping across all samples
-gatk --java-options "-Xmx60G" GenotypeGVCFs \
-    -R "${REF}" \
-    -V gendb://"${GENOMICSDB}" \
-    -O "${OUT_VCF}"
+gatk --java-options "-Xmx120G" GenotypeGVCFs \
+     -R "${REF}" \
+     -V gendb://"${GENOMICSDB}" \
+     -O "${OUT_VCF}"
 
 # END .........................................................................

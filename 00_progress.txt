@@ -231,5 +231,4 @@
 20260530
 
 	Final step 10_gatk_variant_filtering.q failed, edit and resubmit with more resources.
-	Add -T "${FILTER_DIR}/tmp" flag to tell bcftools sort to use your NFS storage for temp files instead of /tmp. Then resubmit.
-	
+	Add -T "${FILTER_DIR}/tmp" flag to tell bcftools sort to use NFS storage for temp files instead of /tmp. Then resubmit.
