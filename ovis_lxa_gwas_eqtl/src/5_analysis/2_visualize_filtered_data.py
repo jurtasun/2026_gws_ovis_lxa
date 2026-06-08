@@ -9,8 +9,8 @@ import pandas as pd
 
 ### Variables.
 #inputfile = "../4_variants/cohort.filtered.vcf.toy.gz"
-inputfile = "../4_variants/cohort.snp.vcf.toy.gz"
-# inputfile = "../4_variants/cohort.indels.vcf.toy.gz"
+# inputfile = "../4_variants/cohort.snp.vcf.toy.gz"
+inputfile = "../4_variants/cohort.indels.vcf.toy.gz"
 outputdir = "filtered_qc"
 
 # Set QC thresholds to filter out poor quality variants.
@@ -32,8 +32,10 @@ indel_thresholds = {
 # Decide which thresholds to use based on the input file.
 if ".snp" in inputfile:
     qc_thresholds = snp_thresholds
+    outfile = f"{outputdir}/qc_plots_snp.png"
 elif ".indel" in inputfile:
     qc_thresholds = indel_thresholds
+    outfile = f"{outputdir}/qc_plots_indels.png"
 else:
     raise ValueError(f"Don't know which thresholds to use, input must be .snp.vcf or .indels.vcf. Input file: {inputfile}")
 
@@ -94,7 +96,7 @@ for col in numeric_columns:
     if col in variants_df.columns:
         variants_df[col] = pd.to_numeric(variants_df[col], errors="coerce")
 
-print(variants_qc)
+#print(variants_qc)
 
 # Filter the variants by the set thresholds.
 filtered_variants_df = variants_df[
@@ -151,5 +153,5 @@ for ax in axes.flat:
 
 plt.tight_layout()
 # plt.savefig(f"{outputdir}/qc_plots_indels.png", dpi=150)
-plt.savefig(f"{outputdir}/qc_plots_snps.png", dpi=150)
+plt.savefig(outfile, dpi=150)
 plt.show()

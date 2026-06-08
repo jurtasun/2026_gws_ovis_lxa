@@ -232,3 +232,14 @@
 
 	Final step 10_gatk_variant_filtering.q failed, edit and resubmit with more resources.
 	Add -T "${FILTER_DIR}/tmp" flag to tell bcftools sort to use NFS storage for temp files instead of /tmp. Then resubmit.
+
+
+
+20260605
+
+	Filtered files are not actually .gz files, even tough they are called .gz
+	Our original filter on script 10_ did bcftools filter --include, so low variatns were flagged as ./. but still kept in the filtered file.
+
+	Tasks:
+		Plot QC distributions of complete data to decide appropriate thresholds, specially for MapQuality (MQ).
+		
