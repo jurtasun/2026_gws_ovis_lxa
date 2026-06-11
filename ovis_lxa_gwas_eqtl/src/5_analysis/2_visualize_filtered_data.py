@@ -4,13 +4,14 @@
 #-----------------------------------------------------------------#
 
 ### Libraries.
-import matplotlib.pyplot as plt
+import gzip
 import pandas as pd
+import matplotlib.pyplot as plt
 
 ### Variables.
-#inputfile = "../4_variants/cohort.filtered.vcf.toy.gz"
-# inputfile = "../4_variants/cohort.snp.vcf.toy.gz"
-inputfile = "../4_variants/cohort.indels.vcf.toy.gz"
+# inputfile = "../4_variants/cohort.filtered.vcf.toy.gz"
+inputfile = "../4_variants/filtered/cohort.snps.filtered.vcf.gz"
+# inputfile = "../4_variants/filtered/cohort.indels.filtered.vcf.gz"
 outputdir = "filtered_qc"
 
 # Set QC thresholds to filter out poor quality variants.
@@ -30,10 +31,10 @@ indel_thresholds = {
 }
 
 # Decide which thresholds to use based on the input file.
-if ".snp" in inputfile:
+if ".snps" in inputfile:
     qc_thresholds = snp_thresholds
     outfile = f"{outputdir}/qc_plots_snp.png"
-elif ".indel" in inputfile:
+elif ".indels" in inputfile:
     qc_thresholds = indel_thresholds
     outfile = f"{outputdir}/qc_plots_indels.png"
 else:
@@ -64,10 +65,10 @@ variants_qc = []
 
 # n = 0
 # Open file and skip headers.
-with open(inputfile, "r") as f:
+with gzip.open(inputfile, "rt") as f:
     for line in f:
-        # if n > 100:
-        #     break
+        # if n > 10000:
+        #    break
         if line.startswith("#"):
             continue
 
@@ -147,11 +148,10 @@ variants_df["SOR"].hist(ax=axes[1, 2], bins=30, color="teal")
 axes[1, 2].set_title("Strand odds ratio (SOR)")
 axes[1, 2].set_xlabel("SOR")
 
-# reduce x tick labels across all plots
+# Reduce x tick labels across all plots
 for ax in axes.flat:
     ax.tick_params(axis="x", rotation=90, labelsize=7)
 
 plt.tight_layout()
-# plt.savefig(f"{outputdir}/qc_plots_indels.png", dpi=150)
 plt.savefig(outfile, dpi=150)
-plt.show()
+print(f"All figures saved at {outfile}")
