@@ -242,4 +242,15 @@
 
 	Tasks:
 		Plot QC distributions of complete data to decide appropriate thresholds, specially for MapQuality (MQ).
-		
+
+
+
+20260619
+
+	Run 2_visualize_filtered_data.py with print saved on log.
+	Plot Ti/Tv on filtered data.
+	Meet to discuss thresholds and missing metrics.
+
+	Anotar tipos de mutaciones: sinonima/non-sinonima, missense/nonsense, etc, etc, etc.
+	Preparar setup para manual o VEP.
+	
