@@ -253,4 +253,42 @@
 
 	Anotar tipos de mutaciones: sinonima/non-sinonima, missense/nonsense, etc, etc, etc.
 	Preparar setup para manual o VEP.
-	
+
+
+
+260717
+
+	10_gatk_variant_filtering updated with thresholds found in plots
+	VEP on default AND custom finetuned awesome filtered data both ready
+
+		Input file: ../4_variants/filtered/cohort.indels.filtered.vcf.gz
+			Hello from indels
+			Failed AN>=40:  545
+			Failed MQ>=50:  221159
+			Failed QD>=5:  227452
+			Failed SOR<=3:  122240
+			Failed FS<=200:  1446
+			Before: 4671514 variants
+			After:  4202923 variants
+			Removed: 468591
+			Hello from indels
+			All figures saved at filtered_qc/qc_plots_indels.png
+
+		Input file: ../4_variants/filtered/cohort.snps.filtered.vcf.gz
+			Hello from snps
+			Failed AN>=40:  948
+			Failed MQ>=50:  1951270
+			Failed QD>=5:  1216449
+			Failed SOR<=2.5:  725441
+			Failed FS<=60:  163974
+			Before: 32338731 variants
+			After:  29455233 variants
+			Removed: 2883498
+			Hello from snps
+			Hello from snps
+			All figures saved at filtered_qc/qc_plots_snps.png
+
+	To do:
+		PCA clustering
+		Intersect with class of sheep
+		
