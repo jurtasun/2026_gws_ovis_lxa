@@ -291,4 +291,24 @@
 	To do:
 		PCA clustering
 		Intersect with class of sheep
+
+
+
+20260719 (Estoy usando formato de fecha confuso para humanos pero correcto para maquinas y personas ordenadas =P)
+	Update sobre VEP file:
+		- Creo que nuestros VEP files contienen aun las variantes que no han pasado los filtros.
+		- Lo he identificado porque en la columna FILTER de cada variante no pone PASS, si no los filtros que no han pasado (MQ, SOR, etc).
+		En la siguiente columna INFO (contiene una string larga con muchas metricas) efectivamente aparecen valores que deberian haberse
+		filtrado con nuestros filtros (por ejemplo una MQ de 27).
+		- He ido al script 10_gatk_variant_filtering a ver que inputs/outputs usaba o si habia algun problema con los filtros, y parece ser
+		que los vcf files que tenemos separados para snps e indels, los estamos combinando todo en un unico archivo final llamado 
+		"cohort.filtered.vcf.gz". Entonces, ESTE deberia ser el input de VEP, y no los que hemos utilizado.
+		- Entiendo que tenemos dos opciones:
+			1: Simplemente asegurarse de que el FINAL_VCF del script 10 es el correcto y ya no contiene las variants que fallan los filtros, y 
+			correr VEP sobre ese archivo. Luego, debe haber un par de comandos muy sencillos con bcftools o algo parecido para separar otra vez
+			indels y snps si nos hace falta.
+			2: updatear el script 10_gatk_variant_filtering para que los snps filtrados vayan a un output file nuevo, y las indels filtradas a
+			otro file nuevo, y correr VEP en esos dos otra vez y mantener los indels y snp separados como estabamos haciendo.
+		Las dos opcions funcionan creo, mira todo esto con tu super AI advisor y me dices que opinas. 
+		- CHECK para ver si has leido todo: Cuando leas esta linea, mandame un emoji de un pimiento rojo a whatsap. Estare esperando =D.
 		
