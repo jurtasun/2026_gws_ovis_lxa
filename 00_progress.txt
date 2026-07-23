@@ -312,3 +312,54 @@
 		Las dos opcions funcionan creo, mira todo esto con tu super AI advisor y me dices que opinas. 
 		- CHECK para ver si has leido todo: Cuando leas esta linea, mandame un emoji de un pimiento rojo a whatsap. Estare esperando =D.
 		
+
+
+20260723
+
+	Correct, VEP running currently applied to .snps and .indels, which have the filters flagged, but not removed.
+	Checked both with bcf tools and awk, and even the majority of rows are annotated as PASS, the ones that did not are still there. 
+
+	zcat 4_variants/filtered/cohort.snps.filtered.vcf.gz | grep -v "^#" | awk '{print $7}' | sort | uniq -c | sort -rn | head -20
+		30863154 PASS
+ 		487512 MQ_lt_40
+ 		355605 QD_lt_2
+ 		187560 SOR_gt_3
+ 		110884 QD_lt_2;SOR_gt_3
+  		92157 MQ_lt_40;SOR_gt_3
+  		91023 FS_gt_60;SOR_gt_3
+  		56861 MQ_lt_40;QD_lt_2
+  		24350 FS_gt_60
+  		21951 FS_gt_60;MQ_lt_40;SOR_gt_3
+  		19212 MQ_lt_40;QD_lt_2;SOR_gt_3
+  		18077 FS_gt_60;QD_lt_2;SOR_gt_3
+   		5763 FS_gt_60;MQ_lt_40
+   		2223 FS_gt_60;MQ_lt_40;QD_lt_2;SOR_gt_3
+   		1108 MQRankSum_lt_-12.5
+    		401 MQRankSum_lt_-12.5;QD_lt_2
+    		279 FS_gt_60;QD_lt_2
+    		207 FS_gt_60;MQ_lt_40;QD_lt_2
+     		89 MQRankSum_lt_-12.5;QD_lt_2;SOR_gt_3
+     		87 MQRankSum_lt_-12.5;SOR_gt_3
+
+	zcat 4_variants/filtered/cohort.indels.filtered.vcf.gz | grep -v "^#" | awk '{print $7}' | sort | uniq -c | sort -rn | head -20
+		4578599 PASS
+  		91156 QD_lt_2
+   		1289 FS_gt_200
+    		312 SOR_gt_10
+    		101 FS_gt_200;SOR_gt_10
+     		55 FS_gt_200;QD_lt_2
+      		1 QD_lt_2;SOR_gt_10
+      		1 FS_gt_200;QD_lt_2;SOR_gt_10
+
+	
+	En cambio, mismo check en el .filtered de las dos, solo aparecen los passed. Ya he puesto a correr VEP en este.
+
+	zcat 4_variants/filtered_finetuned/cohort.filtered.vcf.gz | grep -v "^#" | awk '{print $7}' | sort | uniq -c | sort -rn | head -20
+        	33629569 PASS
+
+	Nota que me he fijado: deberian sumar el total, pero (30,863,154 from snps + 4,578,599 from indels = 35,441,753)
+	Y no salen las 33,629,569 del .filtered entero. The difference is ~1.8M variants.
+	Which is expected because
+		i) the final bcftools merge step applies additional per-sample GQ/DP filters (FMT/GQ >= 20 & FMT/DP >= 5)
+		ii) the --min-ac 1 on top of the GATK filters, removing variants where all samples had low-quality genotypes
+
