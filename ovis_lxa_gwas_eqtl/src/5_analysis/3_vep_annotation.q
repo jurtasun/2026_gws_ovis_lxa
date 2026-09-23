@@ -4,7 +4,7 @@
 
 # SLURM CONFIG ................................................................
 
-#SBATCH --job-name=vep_indels
+#SBATCH --job-name=vep_complete
 #SBATCH --partition=cpu
 #SBATCH --qos=qos_batch
 #SBATCH --ntasks=1
@@ -31,16 +31,20 @@ conda activate gvcf_qc
 
 PROJECT_ROOT="$(cd .. && pwd)"
 
-INPUT_VCF="${PROJECT_ROOT}/4_variants/filtered_finetuned/cohort.snps.filtered.vcf.gz"
-OUTPUT_VCF="${PROJECT_ROOT}/4_variants/filtered_finetuned/cohort.snps.filtered.vep.vcf.gz"
+# INPUT_VCF="${PROJECT_ROOT}/4_variants/filtered_finetuned/cohort.indels.filtered.vcf.gz"
+# INPUT_VCF="${PROJECT_ROOT}/4_variants/filtered_finetuned/cohort.snps.filtered.vcf.gz"
+INPUT_VCF="${PROJECT_ROOT}/4_variants/filtered_finetuned/cohort.filtered.vcf.gz"
+OUTPUT_VCF="${PROJECT_ROOT}/4_variants/filtered_finetuned/cohort.filtered.vep.vcf.gz"
 FASTA="/home/jurtasun/.vep/ovis_aries/116_ARS-UI_Ramb_v3.0/Ovis_aries.ARS-UI_Ramb_v3.0.dna.toplevel.fa.gz"
 
 # VEP ANNOTATION ..............................................................
 
 # Annotate SNPs with Ensembl VEP using local cache for sheep ARS-UI_Ramb_v3.0
+# Synonyms flag to map NC_ chromosome names to cache numeric names
 vep --cache --offline \
     --species ovis_aries \
     --assembly ARS-UI_Ramb_v3.0 \
+    --synonyms ~/.vep/ovis_aries/116_ARS-UI_Ramb_v3.0/chr_synonyms.txt \
     --input_file "${INPUT_VCF}" \
     --output_file "${OUTPUT_VCF}" \
     --vcf \

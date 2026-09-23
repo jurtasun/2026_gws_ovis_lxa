@@ -36,25 +36,36 @@ mkdir -p "${PCA_DIR}"
 
 # PCA .........................................................................
 
-# # Step 1: LD pruning — remove correlated SNPs to avoid inflating PCA with redundant signal
-# plink2 \
-#     --vcf "${INPUT_VCF}" \
-#     --indep-pairwise 50 10 0.1 \
-#     --out "${PCA_DIR}/cohort_pruned" \
-#     --allow-extra-chr \
-#     --threads 8
-
-# # Step 2: Run PCA on LD-pruned SNPs, retain top 10 principal components
-# plink2 \
-#     --vcf "${INPUT_VCF}" \
-#     --extract "${PCA_DIR}/cohort_pruned.prune.in" \
-#     --pca 10 \
-#     --out "${PCA_DIR}/cohort_pca" \
-#     --allow-extra-chr \
-#     --threads 8
-
+# Step 1: compute allele frequencies from your own data
 plink2 \
     --vcf "${INPUT_VCF}" \
+    --freq \
+    --out "${PCA_DIR}/cohort_freq" \
+    --allow-extra-chr \
+    --threads 8
+
+# Before - shows '.' IDs
+zcat "${INPUT_VCF}" | grep -v "^#" | awk '{print $3}' | head -10
+
+# Step 2: # Assign unique CHROM:POS:REF:ALT IDs
+# PLINK2's built-in placeholder variables defined
+# From @:#:$r:$a: @ means chromosome, # means position, $r means ref, $a means alt. It's documented in the PLINK2 manual under --set-all-var-ids.
+plink2 \
+    --vcf "${INPUT_VCF}" \
+    --set-all-var-ids '@:#:$r:$a' \
+    --new-id-max-allele-len 100 \
+    --make-just-pvar \
+    --out "${PCA_DIR}/cohort_ids" \
+    --allow-extra-chr
+
+head -10 "${PCA_DIR}/cohort_ids.pvar"
+
+# Step 3: run PCA using computed frequencies and unique variant IDs
+plink2 \
+    --vcf "${INPUT_VCF}" \
+    --set-all-var-ids '@:#:$r:$a' \
+    --new-id-max-allele-len 100 \
+    --read-freq "${PCA_DIR}/cohort_freq.afreq" \
     --pca 10 approx \
     --out "${PCA_DIR}/cohort_pca" \
     --allow-extra-chr \
