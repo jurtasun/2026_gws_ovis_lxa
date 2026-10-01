@@ -3,6 +3,7 @@
 #--------------------------------------------------------------------------#
 
 ### Libraries.
+import pdb 
 import gzip
 
 ### Functions.
@@ -91,9 +92,12 @@ def parse_vep_file(vep_input_file):
             variant["samples"] = samples
             variants_csq.append(variant)            
 
-            n += 1
-            if n > 1000:
-                break # breaks after 9240 because cuting the original file in 10000 lines truncates the end of the toy data.
+            # pdb.set_trace()
+            print("variant: ", n)
+
+            # n += 1
+            # if n > 9700:
+            #     break # breaks after 9240 because cuting the original file in 10000 lines truncates the end of the toy data.
 
     f.close()
     return variants_csq

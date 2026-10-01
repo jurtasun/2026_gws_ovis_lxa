@@ -363,3 +363,26 @@
 		i) the final bcftools merge step applies additional per-sample GQ/DP filters (FMT/GQ >= 20 & FMT/DP >= 5)
 		ii) the --min-ac 1 on top of the GATK filters, removing variants where all samples had low-quality genotypes
 
+
+
+
+-------------
+
+20261001
+
+Run in toy example
+
+```bash
+# Create toy of 10000 lines
+zcat cohort.filtered.vep.vcf.gz | head -10000 > cohort.filtered.vep.vcf.toy_10000
+
+# Compress with BLOCK GZIP
+bgzip cohort.filtered.vep.vcf.toy_10000
+
+# Indexar con bcftools
+bcftools index -t cohort.filtered.vep.vcf.toy_10000.gz
+```
+
+Find phen score None issue and fix -> None converted to zero in 8_find_relevant_variants_main_test.py, search for JUE / JMU
+Biologically, that 0 / None means something, discuss in the future
+We are filtering out variants with phen_score < 0.3 (not strongly differentiated by genotype +/-)

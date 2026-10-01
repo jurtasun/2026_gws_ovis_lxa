@@ -51,7 +51,7 @@ def calculate_phen_score(variants, phenotype):
     
         # Calculate the score.
         if total_high == 0 or total_low == 0:
-            phen_s = None
+            phen_s = 0 # JUE / JMU used to be NONE cause 0 would mean equally distributed in +/- phenotypes
         else:
             phen_s = n_high/total_high - n_low/total_low
         variant["Phen_score"] = phen_s
@@ -94,21 +94,29 @@ def main():
 
     # Parse the sample IDs and phenotypes.
     phenotype = parse_phenotype_file(phenotype_file)
+    
     # Parse the vep file and calculate a score for each variant.
     variants = calculate_phen_score(parse_vep_file(vep_file), phenotype)
 
     # print(variants)
-    print(len(variants))
-    #Extract relevant variants according to the frequency score.
+    # print("Length variants: ", len(variants))
+
+    # Extract relevant variants according to the frequency score.
     relevant_variants = []
     for variant in variants:
-        # if abs(variant["Phen_score"]) > 0.2:
-        if variant["Phen_score"] is not None and abs(variant["Phen_score"]) > 0.2: # JUE
+
+        # print("Score: ", variant["Phen_score"])
+        # import pdb
+        # pdb.set_trace()
+
+        if abs(variant["Phen_score"]) > 0.3:
+        # if variant["Phen_score"] is not None and abs(variant["Phen_score"]) > 0.2: # JUE
             relevant_variants.append(variant)
-    print(relevant_variants)
+
+    # print(relevant_variants)
 
     # Write out to json format.
-    writeout_json_results(relevant_variants, out_file)
+    writeout_json_results(variants, out_file)
 
     # # Read in the json file with the variants preserving the original format.
     # retrieved_variants = readin_json_results(out_file)
