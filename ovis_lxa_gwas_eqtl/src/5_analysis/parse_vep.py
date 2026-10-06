@@ -8,12 +8,11 @@ import gzip
 
 ### Functions.
 def parse_vep_file(vep_input_file):
-    """ This function reads in the vep file with mutations impact information
-    and returns a list of variant. Every element is a dictionary containing the 
-    variant position, mutation, quality, consequence info, etc """
+    """ This function reads in the vep file with mutations impact information and
+    process one variant at a time using yield (this avoids high memory usage). Each variant
+    is a dictionary containing position, mutation, quality, consequence info, etc. """
 
-    variants_csq = []
-    n=0 # code testing counter.
+    #n=0 # code testing counter.
     with gzip.open(vep_input_file, "rt") as f:
 
         for line in f:
@@ -90,17 +89,16 @@ def parse_vep_file(vep_input_file):
                 # Fill in sample dict with sample ID as key and a dict with genotype fields and values as value.
                 samples[sample_id] = dict(zip(genotype_format, sample_genotype_i))
             variant["samples"] = samples
-            variants_csq.append(variant)            
+            #variants_csq.append(variant)            
 
+            yield variant # This turns parse_vep_file() a generator function, yielding one variant at a time instead of keeping all variants in memory.
             # pdb.set_trace()
-            print("variant: ", n)
+            #print("variant: ", n)
 
             # n += 1
             # if n > 9700:
             #     break # breaks after 9240 because cuting the original file in 10000 lines truncates the end of the toy data.
 
-    f.close()
-    return variants_csq
 
 def parse_csq(csq_string, csq_fields):
     """ This function reads in the string containing the variant consequence

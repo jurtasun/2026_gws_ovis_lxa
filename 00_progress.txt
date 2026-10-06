@@ -386,3 +386,29 @@ bcftools index -t cohort.filtered.vep.vcf.toy_10000.gz
 Find phen score None issue and fix -> None converted to zero in 8_find_relevant_variants_main_test.py, search for JUE / JMU
 Biologically, that 0 / None means something, discuss in the future
 We are filtering out variants with phen_score < 0.3 (not strongly differentiated by genotype +/-)
+
+
+
+-------------
+20261006
+
+JMU UPDATES to vep file and phenotype score:
+- Introduced 'yield' to replace appending variants to a list and returning the complete list. 'parse_vep_file()' is now a generator and yields one
+variant at a time, this avoids keeping millions of parsed variants in memory.
+- Changed the output from JSON to JSONL (JSON Lines). Each line contains one complete variant as an independent JSON object. This allows variants
+to be written and later read one at a time instead of loading the entire dataset into memory.
+- Removed the previous JSON read and write functions that expected the complete collection of variants at once, they are obsolete now.
+- Removed the previous |Phen_score| > 0.3 threshold and reintroduced the None again for scores that can't be calculated. Now, all variants with a numeric
+Phen_score are written to the output. Phen_score = None variants are just not written to output.
+- The output JSONL is gzip-compressed (variants_phen_score.jsonl.gz) because the complete output contains a lot of repetitive JSON structure and would
+occupy substantially more disk space -> Toy test (~10k variants) produces jsonl.gz output of 2.9 MB. Extrapolating to ~30 million variants gives
+an estimate of ~10 GB compressed final output.
+- Renamed the main Python and SLURM scripts to reflect their current purpose: variant_phen_scores_to_jsonl. We are no longer selecting "relevant variants"
+yet, will do this with the next scripts.
+
+JUE IMPORTANT BEFORE NEW RUN ON CLUSTER:
+- Change the vep_file input from the toy data to the big one (cohort.filtered.vep.vcf.gz)
+- Make sure the logs and tags on the 8_submit.q file are correct.
+- The Python analysis is currently single-threaded. Therefore requesting --cpus-per-task=8 does not make this script process variants using 8 CPUs,
+it will behave essentially as a one-CPU process. The 8 CPUs can be left for now but are not being used by the Python code.
+-READING CHECK: cuando leas esto, mandame un sticker de un avestruz =D
