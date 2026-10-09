@@ -1,3 +1,5 @@
+-------------
+
 20260122
 
 	JU-Fastqc of samples
@@ -32,6 +34,8 @@
 
 
 
+-------------
+
 20260126
 
 	What are and to do with duplicated sequences
@@ -64,6 +68,7 @@
 		Mseq (million of sequences), used untrimmed and unfiltered fastqs to see how/if Mseq changes
 
 
+-------------
 
 20260128
 
@@ -88,6 +93,7 @@
 	JU Variant Calling
 
 
+-------------
 
 20260221
 
@@ -151,6 +157,8 @@
 
 
 
+-------------
+
 20260501
 
 	Repeat GATK haplotype caller with integrity check
@@ -190,6 +198,8 @@
 
 
 
+-------------
+
 20260527
 
 	Filters used on script 10_gatk_variant_filtering:
@@ -228,12 +238,16 @@
 
 
 
+-------------
+
 20260530
 
 	Final step 10_gatk_variant_filtering.q failed, edit and resubmit with more resources.
 	Add -T "${FILTER_DIR}/tmp" flag to tell bcftools sort to use NFS storage for temp files instead of /tmp. Then resubmit.
 
 
+
+-------------
 
 20260605
 
@@ -245,6 +259,8 @@
 
 
 
+-------------
+
 20260619
 
 	Run 2_visualize_filtered_data.py with print saved on log.
@@ -255,6 +271,8 @@
 	Preparar setup para manual o VEP.
 
 
+
+-------------
 
 260717
 
@@ -294,7 +312,10 @@
 
 
 
+-------------
+
 20260719 (Estoy usando formato de fecha confuso para humanos pero correcto para maquinas y personas ordenadas =P)
+
 	Update sobre VEP file:
 		- Creo que nuestros VEP files contienen aun las variantes que no han pasado los filtros.
 		- Lo he identificado porque en la columna FILTER de cada variante no pone PASS, si no los filtros que no han pasado (MQ, SOR, etc).
@@ -313,6 +334,8 @@
 		- CHECK para ver si has leido todo: Cuando leas esta linea, mandame un emoji de un pimiento rojo a whatsap. Estare esperando =D.
 		
 
+
+-------------
 
 20260723
 
@@ -365,7 +388,6 @@
 
 
 
-
 -------------
 
 20261001
@@ -390,9 +412,11 @@ We are filtering out variants with phen_score < 0.3 (not strongly differentiated
 
 
 -------------
+
 20261006
 
 JMU UPDATES to vep file and phenotype score:
+
 - Introduced 'yield' to replace appending variants to a list and returning the complete list. 'parse_vep_file()' is now a generator and yields one
 variant at a time, this avoids keeping millions of parsed variants in memory.
 - Changed the output from JSON to JSONL (JSON Lines). Each line contains one complete variant as an independent JSON object. This allows variants
@@ -400,6 +424,7 @@ to be written and later read one at a time instead of loading the entire dataset
 - Removed the previous JSON read and write functions that expected the complete collection of variants at once, they are obsolete now.
 - Removed the previous |Phen_score| > 0.3 threshold and reintroduced the None again for scores that can't be calculated. Now, all variants with a numeric
 Phen_score are written to the output. Phen_score = None variants are just not written to output.
+
 - The output JSONL is gzip-compressed (variants_phen_score.jsonl.gz) because the complete output contains a lot of repetitive JSON structure and would
 occupy substantially more disk space -> Toy test (~10k variants) produces jsonl.gz output of 2.9 MB. Extrapolating to ~30 million variants gives
 an estimate of ~10 GB compressed final output.
@@ -412,3 +437,23 @@ JUE IMPORTANT BEFORE NEW RUN ON CLUSTER:
 - The Python analysis is currently single-threaded. Therefore requesting --cpus-per-task=8 does not make this script process variants using 8 CPUs,
 it will behave essentially as a one-CPU process. The 8 CPUs can be left for now but are not being used by the Python code.
 -READING CHECK: cuando leas esto, mandame un sticker de un avestruz =D
+
+
+
+---------------
+
+20261009
+
+Example variants with phen_score in variants_phen_score.jsonl.gz
+
+{"CHROM": "NC_056054.1", "POS": "7907", "REF": "G", "ALT": "C", "QUAL": "562.77", "FILTER": "PASS", "AC": ["2"], "AF": ["0.045"], "AN": "44", "CSQ": [{"Allele": "C", "Consequence": "intergenic_variant", "IMPACT": "MODIFIER", "SYMBOL": "", "Gene": "", "Feature_type": "", "Feature": "", "BIOTYPE": "", "EXON": "", "INTRON": "", "HGVSc": "", "HGVSp": "", "cDNA_position": "", "CDS_position": "", "Protein_position": "", "Amino_acids": "", "Codons": "", "Existing_variation": "rs7231829915", "DISTANCE": "", "STRAND": "", "FLAGS": "", "VARIANT_CLASS": "SNV", "SYMBOL_SOURCE": "", "HGNC_ID": "", "CANONICAL": "", "MANE": "", "MANE_SELECT": "", "MANE_PLUS_CLINICAL": "", "TSL": "", "APPRIS": "", "CCDS": "", "ENSP": "", "SWISSPROT": "", "TREMBL": "", "UNIPARC": "", "UNIPROT_ISOFORM": "", "GENE_PHENO": "", "SIFT": "", "DOMAINS": "", "miRNA": "", "HGVS_OFFSET": "", "AF": "", "AFR_AF": "", "AMR_AF": "", "EAS_AF": "", "EUR_AF": "", "SAS_AF": "", "gnomADe_AF": "", "gnomADe_AFR_AF": "", "gnomADe_AMR_AF": "", "gnomADe_ASJ_AF": "", "gnomADe_EAS_AF": "", "gnomADe_FIN_AF": "", "gnomADe_MID_AF": "", "gnomADe_NFE_AF": "", "gnomADe_REMAINING_AF": "", "gnomADe_SAS_AF": "", "gnomADg_AF": "", "gnomADg_AFR_AF": "", "gnomADg_AMI_AF": "", "gnomADg_AMR_AF": "", "gnomADg_ASJ_AF": "", "gnomADg_EAS_AF": "", "gnomADg_FIN_AF": "", "gnomADg_MID_AF": "", "gnomADg_NFE_AF": "", "gnomADg_REMAINING_AF": "", "gnomADg_SAS_AF": "", "MAX_AF": "", "MAX_AF_POPS": "", "CLIN_SIG": "", "SOMATIC": "", "PHENO": "", "PUBMED": "", "MOTIF_NAME": "", "MOTIF_POS": "", "HIGH_INF_POS": "", "MOTIF_SCORE_CHANGE": "", "TRANSCRIPTION_FACTORS": ""}], 
+	"samples": {"OV-BEZ3615_S60": {"GT": "0/0", "AD": "46,0", "DP": "46", "GQ": "99", "PL": "0,120,1800"}, "OV-BEZ3616_S61": {"GT": "0/0", "AD": "34,0", "DP": "34", "GQ": "99", "PL": "0,99,1464"}, "OV-BEZ3617_S62": {"GT": "0/0", "AD": "38,0", "DP": "38", "GQ": "99", "PL": "0,111,1665"}, "OV-BEZ3627_S56": {"GT": "0/0", "AD": "39,0", "DP": "39", "GQ": "99", "PL": "0,111,1665"}, "OV-BEZ3633_S57": {"GT": "0/0", "AD": "43,0", "DP": "43", "GQ": "99", "PL": "0,107,1800"}, "OV-BEZ3669_S63": {"GT": "0/0", "AD": "35,0", "DP": "35", "GQ": "99", "PL": "0,102,1530"}, "OV-BEZ3670_S64": {"GT": "0/0", "AD": "25,0", "DP": "25", "GQ": "72", "PL": "0,72,985"}, "OV-BEZ3671_S65": {"GT": "0/0", "AD": "35,0", "DP": "35", "GQ": "99", "PL": "0,99,1485"}, "OV-BEZ3672_S66": {"GT": "0/0", "AD": "8,0", "DP": "8", "GQ": "24", "PL": "0,24,278"}, "OV-BEZ3673_S67": {"GT": "0/0", "AD": "31,0", "DP": "31", "GQ": "90", "PL": "0,90,1220"}, "OV-BEZ3674_S68": {"GT": "0/0", "AD": "84,0", "DP": "84", "GQ": "99", "PL": "0,120,1800"}, "OV-BEZ3675_S69": {"GT": "0/1", "AD": "27,11", "DP": "38", "GQ": "99", "PL": "311,0,958"}, "OV-BEZ3676_S70": {"GT": "0/0", "AD": "42,0", "DP": "42", "GQ": "99", "PL": "0,117,1755"}, "OV-BEZ3677_S71": {"GT": "0/0", "AD": "55,0", "DP": "55", "GQ": "99", "PL": "0,120,1800"}, "OV-BEZ3678_S72": {"GT": "0/0", "AD": "28,0", "DP": "28", "GQ": "81", "PL": "0,81,1178"}, "OV-BEZ3679_S73": {"GT": "0/0", "AD": "35,0", "DP": "35", "GQ": "99", "PL": "0,102,1416"}, "OV-BEZ3680_S74": {"GT": "0/0", "AD": "27,0", "DP": "27", "GQ": "81", "PL": "0,81,1048"}, "OV-BEZ3681_S75": {"GT": "0/0", "AD": "27,0", "DP": "27", "GQ": "81", "PL": "0,81,1097"}, "OV-BEZ3682_S76": {"GT": "0/1", "AD": "31,9", "DP": "40", "GQ": "99", "PL": "274,0,1065"}, "OV-BEZ3683_S77": {"GT": "0/0", "AD": "24,0", "DP": "24", "GQ": "72", "PL": "0,72,938"}, "OV-BEZ4136_S58": {"GT": "0/0", "AD": "8,0", "DP": "8", "GQ": "24", "PL": "0,24,302"}, "OV-BEZ4137_S59": {"GT": "0/0", "AD": "10,0", "DP": "10", "GQ": "30", "PL": "0,30,448"}}, 
+	"Phen_score": -0.2}
+
+{"CHROM": "NC_056054.1", "POS": "7997", "REF": "A", "ALT": "G", "QUAL": "184.83", "FILTER": "PASS", "AC": ["1"], "AF": ["0.023"], "AN": "40", "CSQ": [{"Allele": "G", "Consequence": "intergenic_variant", "IMPACT": "MODIFIER", "SYMBOL": "", "Gene": "", "Feature_type": "", "Feature": "", "BIOTYPE": "", "EXON": "", "INTRON": "", "HGVSc": "", "HGVSp": "", "cDNA_position": "", "CDS_position": "", "Protein_position": "", "Amino_acids": "", "Codons": "", "Existing_variation": "rs7231829086", "DISTANCE": "", "STRAND": "", "FLAGS": "", "VARIANT_CLASS": "SNV", "SYMBOL_SOURCE": "", "HGNC_ID": "", "CANONICAL": "", "MANE": "", "MANE_SELECT": "", "MANE_PLUS_CLINICAL": "", "TSL": "", "APPRIS": "", "CCDS": "", "ENSP": "", "SWISSPROT": "", "TREMBL": "", "UNIPARC": "", "UNIPROT_ISOFORM": "", "GENE_PHENO": "", "SIFT": "", "DOMAINS": "", "miRNA": "", "HGVS_OFFSET": "", "AF": "", "AFR_AF": "", "AMR_AF": "", "EAS_AF": "", "EUR_AF": "", "SAS_AF": "", "gnomADe_AF": "", "gnomADe_AFR_AF": "", "gnomADe_AMR_AF": "", "gnomADe_ASJ_AF": "", "gnomADe_EAS_AF": "", "gnomADe_FIN_AF": "", "gnomADe_MID_AF": "", "gnomADe_NFE_AF": "", "gnomADe_REMAINING_AF": "", "gnomADe_SAS_AF": "", "gnomADg_AF": "", "gnomADg_AFR_AF": "", "gnomADg_AMI_AF": "", "gnomADg_AMR_AF": "", "gnomADg_ASJ_AF": "", "gnomADg_EAS_AF": "", "gnomADg_FIN_AF": "", "gnomADg_MID_AF": "", "gnomADg_NFE_AF": "", "gnomADg_REMAINING_AF": "", "gnomADg_SAS_AF": "", "MAX_AF": "", "MAX_AF_POPS": "", "CLIN_SIG": "", "SOMATIC": "", "PHENO": "", "PUBMED": "", "MOTIF_NAME": "", "MOTIF_POS": "", "HIGH_INF_POS": "", "MOTIF_SCORE_CHANGE": "", "TRANSCRIPTION_FACTORS": ""}], 
+	"samples": {"OV-BEZ3615_S60": {"GT": "0/0", "AD": "38,0", "DP": "38", "GQ": "99", "PL": "0,99,1485"}, "OV-BEZ3616_S61": {"GT": "0/0", "AD": "24,0", "DP": "24", "GQ": "60", "PL": "0,60,900"}, "OV-BEZ3617_S62": {"GT": "0/0", "AD": "33,0", "DP": "33", "GQ": "93", "PL": "0,93,1395"}, "OV-BEZ3627_S56": {"GT": "0/0", "AD": "39,0", "DP": "39", "GQ": "99", "PL": "0,111,1665"}, "OV-BEZ3633_S57": {"GT": "0/0", "AD": "43,0", "DP": "43", "GQ": "99", "PL": "0,107,1800"}, "OV-BEZ3669_S63": {"GT": "0/0", "AD": "34,0", "DP": "34", "GQ": "90", "PL": "0,90,1350"}, "OV-BEZ3670_S64": {"GT": "0/0", "AD": "17,0", "DP": "17", "GQ": "45", "PL": "0,45,675"}, "OV-BEZ3671_S65": {"GT": "0/0", "AD": "29,0", "DP": "29", "GQ": "81", "PL": "0,81,1215"}, "OV-BEZ3672_S66": {"GT": "./.", "AD": "5,0", "DP": "5", "GQ": "15", "PL": "0,15,184"}, "OV-BEZ3673_S67": {"GT": "0/0", "AD": "19,0", "DP": "19", "GQ": "54", "PL": "0,54,810"}, "OV-BEZ3674_S68": {"GT": "0/0", "AD": "49,0", "DP": "49", "GQ": "99", "PL": "0,106,1800"}, "OV-BEZ3675_S69": {"GT": "0/0", "AD": "31,0", "DP": "31", "GQ": "90", "PL": "0,90,1228"}, "OV-BEZ3676_S70": {"GT": "0/0", "AD": "42,0", "DP": "42", "GQ": "99", "PL": "0,117,1755"}, "OV-BEZ3677_S71": {"GT": "0/0", "AD": "37,0", "DP": "37", "GQ": "99", "PL": "0,99,1485"}, "OV-BEZ3678_S72": {"GT": "0/0", "AD": "20,0", "DP": "20", "GQ": "60", "PL": "0,60,799"}, "OV-BEZ3679_S73": {"GT": "0/0", "AD": "30,0", "DP": "30", "GQ": "90", "PL": "0,90,1191"}, "OV-BEZ3680_S74": {"GT": "0/0", "AD": "22,0", "DP": "22", "GQ": "60", "PL": "0,60,900"}, "OV-BEZ3681_S75": {"GT": "0/0", "AD": "20,0", "DP": "20", "GQ": "60", "PL": "0,60,775"}, "OV-BEZ3682_S76": {"GT": "0/1", "AD": "17,7", "DP": "24", "GQ": "99", "PL": "199,0,600"}, "OV-BEZ3683_S77": {"GT": "0/0", "AD": "18,0", "DP": "18", "GQ": "51", "PL": "0,51,765"}, "OV-BEZ4136_S58": {"GT": "./.", "AD": "7,0", "DP": "7", "GQ": "18", "PL": "0,18,270"}, "OV-BEZ4137_S59": {"GT": "0/0", "AD": "8,0", "DP": "8", "GQ": "24", "PL": "0,24,327"}}, 
+	"Phen_score": -0.1}
+
+Plot histogram of phen_score: expected gaussian at 0, hopefully with some bumps at -1 or 1: subset these and look with lupa
+
+Count variants close to 0, +/-1, sort json de mayor a menor phen_score
