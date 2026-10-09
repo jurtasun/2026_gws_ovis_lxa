@@ -1,0 +1,5 @@
+range,count
+near_-1 (< -0.8),2958
+neutral (-0.2 to 0.2),26738372
+near_+1 (> 0.8),2589
+other,6873797
