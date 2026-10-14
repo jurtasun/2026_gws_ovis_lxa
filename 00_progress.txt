@@ -457,3 +457,19 @@ Example variants with phen_score in variants_phen_score.jsonl.gz
 Plot histogram of phen_score: expected gaussian at 0, hopefully with some bumps at -1 or 1: subset these and look with lupa
 
 Count variants close to 0, +/-1, sort json de mayor a menor phen_score
+
+
+
+---------------
+
+20261014
+
+Added a tsv version of the jsonl with variants |phen_score| pm 0.5 (8Mb only, fits finally in github), added Rmd plotter for the ideogram
+Added ideogram of these highlighted in positive (red) vs negative (blue) over chrom coordinates
+Added summary of variants per chromosome and per group, for threshold 0.5 and 0.8
+
+karyoploteR: paquete de Bioconductor para visualización de genomas en R.
+Referencia: Gel B. & Serra E. (2017). karyoploteR: an R/Bioconductor package to plot customizable genomes displaying arbitrary data. 
+Bioinformatics, 33(19), 3088–3090. https://doi.org/10.1093/bioinformatics/btx346
+
+Echa un ojo a los ideogramas del variants_visualization y flipa, cuando lo hayas hecho check de lectura manda un pavo
