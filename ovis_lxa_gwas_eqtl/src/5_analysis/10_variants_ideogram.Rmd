@@ -42,6 +42,7 @@ renv::restore("/home/jurtasun/mnt/network/bioinformatics/users/jurtasun/external
 
 suppressPackageStartupMessages({
   library(jsonlite)
+  library(data.table)
   library(optparse)
   library(rtracklayer)
   library(ggplot2)
@@ -58,9 +59,6 @@ setwd(workdir)
 ## Parameters
 
 ```{r params, cache = T, echo = T, eval = T, warnings = F, messages = F}
-
-# Input: tail variants produced by 9_plot_phen_score.py (abs(score) >= threshold)
-path_to_tail_variants <- "../variants_visualization/phen_score_tail_variants.jsonl"
 
 # Output directory
 outdir <- "results"
@@ -117,7 +115,11 @@ sheep.genome <- toGRanges(data.frame(
 
 ```{r load_data, cache = T, echo = T, eval = T, warnings = F, messages = F}
 
-# Convert JSONL to TSV first (one-time, fast in shell):
+# # Input: tail variants produced by 9_plot_phen_score.py (abs(score) >= threshold)
+# path_to_tail_variants <- "../variants_visualization/phen_score_tail_variants.jsonl"
+path_to_tail_variants <- "../../2_data/vep_annotated_variants/phen_score_tail_variants_pm05.jsonl"
+
+# # Convert JSONL to TSV first (one-time, fast in shell):
 # jq -r '[.CHROM, .POS, .Phen_score] | @tsv' phen_score_tail_variants.jsonl > phen_score_tail_variants.tsv
 
 # # Check phen_score on json
@@ -128,7 +130,7 @@ sheep.genome <- toGRanges(data.frame(
 #   $1 < -0.8 {lo++}
 #   END {print "positive: " pos "\nnegative: " neg "\nscore > 0.8: " hi "\nscore < -0.8: " lo}'
 
-# # # Check phen_score on tsv
+# # Check phen_score on tsv
 # awk '{print $3}' phen_score_tail_variants.tsv | awk '
 #   $1 >  0.8 {hi++}
 #   $1 < -0.8 {lo++}
@@ -136,11 +138,17 @@ sheep.genome <- toGRanges(data.frame(
 #   $1 >= -0.8 && $1 < -0.5 {lomod++}
 #   END {print "score > 0.8:  " hi "\n0.5 < score <= 0.8: " himod "\n-0.8 <= score < -0.5: " lomod "\nscore < -0.8: " lo}'
 
+# # Load the minimal tsv with just 3 columns
+# variants_df <- data.table::fread(
+#   sub(".jsonl", ".tsv", path_to_tail_variants),
+#   col.names = c("chr", "pos", "phen_score"), colClasses = c("character", "integer", "numeric")
+# ) |> as.data.frame(); head(variants_df); dim(variants_df)
+
+# Load the extended tsv with and extract the 3 columns
 variants_df <- data.table::fread(
-  sub(".jsonl", ".tsv", path_to_tail_variants),
-  col.names = c("chr", "pos", "phen_score"),
-  colClasses = c("character", "integer", "numeric")
-) |> as.data.frame()
+  sub(".jsonl", ".tsv", path_to_tail_variants), header = FALSE, select = c(1L, 2L, 11L),
+  col.names  = c("chr", "pos", "phen_score"),
+) |> as.data.frame(); head(variants_df); dim(variants_df)
 
 # Restrict to nuclear chromosomes (exclude mito NC_001941.1 and unplaced NW_ scaffolds)
 variants_df <- variants_df[variants_df$chr %in% CHROM_ORDER, ]
@@ -241,6 +249,25 @@ png(file.path(outdir, "variants_ideogram_phen_score_pm05.png"), width = fig_widt
 p_ideogram()
 dev.off()
 
+# Prepare variants per chromosome per group
+summary_df <- data.frame(
+  chr = CHROM_ORDER, chr_label = CHROM_LABELS[CHROM_ORDER],
+  high_yield = sapply(CHROM_ORDER, function(c) sum(variants_high$chr == c)),
+  low_yield = sapply(CHROM_ORDER, function(c) sum(variants_low$chr  == c)))
+
+# Store summary file
+summary_df <- rbind( summary_df, data.frame(chr = "Total", chr_label = "Total", 
+                                            high_yield = sum(summary_df$high_yield),
+                                            low_yield = sum(summary_df$low_yield))); summary_df
+
+# Sanity check: totals must match nrow counts from load step
+stopifnot(
+  sum(summary_df$high_yield[summary_df$chr != "Total"]) == nrow(variants_high),
+  sum(summary_df$low_yield[summary_df$chr  != "Total"]) == nrow(variants_low))
+
+# Save summary
+write.csv(summary_df, file.path(outdir, "variants_summary_phen_score_pm05.csv"), row.names = FALSE)
+
 
 
 # Plot all tail variants (phen_score pm 0.8) ............................................
@@ -306,18 +333,9 @@ png(file.path(outdir, "variants_ideogram_phen_score_pm08.png"), width = fig_widt
 p_ideogram()
 dev.off()
 
-
-
-```
-
-## Per-chromosome summary
-
-```{r summary, cache = T, echo = T, eval = T, warnings = F, messages = F}
-
 # Prepare variants per chromosome per group
 summary_df <- data.frame(
-  chr = CHROM_ORDER,
-  chr_label = CHROM_LABELS[CHROM_ORDER],
+  chr = CHROM_ORDER, chr_label = CHROM_LABELS[CHROM_ORDER],
   high_yield = sapply(CHROM_ORDER, function(c) sum(variants_high$chr == c)),
   low_yield = sapply(CHROM_ORDER, function(c) sum(variants_low$chr  == c)))
 
@@ -330,6 +348,11 @@ summary_df <- rbind( summary_df, data.frame(chr = "Total", chr_label = "Total",
 stopifnot(
   sum(summary_df$high_yield[summary_df$chr != "Total"]) == nrow(variants_high),
   sum(summary_df$low_yield[summary_df$chr  != "Total"]) == nrow(variants_low))
+
+# Save summary
+write.csv(summary_df, file.path(outdir, "variants_summary_phen_score_pm08.csv"), row.names = FALSE)
+
+
 
 ```
 
