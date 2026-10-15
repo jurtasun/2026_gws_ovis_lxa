@@ -473,3 +473,21 @@ Referencia: Gel B. & Serra E. (2017). karyoploteR: an R/Bioconductor package to 
 Bioinformatics, 33(19), 3088–3090. https://doi.org/10.1093/bioinformatics/btx346
 
 Echa un ojo a los ideogramas del variants_visualization y flipa, cuando lo hayas hecho check de lectura manda un pavo
+
+
+
+---------------
+
+20261015
+
+SALVADAS LAS PM05 Y LAS PM08, EN 2_DATA, AMBAS EN TSV Y CON INFO IMPORTANTE A PARTE DE LAS CHROM POSITION PHEN_SCORE
+
+	TSV pm05/pm08: columnas incluidas (11):
+		CHROM · POS · REF · ALT · FILTER · AF · Consequence · IMPACT · SYMBOL · VARIANT_CLASS · Phen_score
+
+	Excluidas por peso:
+		QUAL, AC, AN: métricas de calidad redundantes con FILTER
+		Los 22 bloques de genotipo por muestra (GT:AD:DP:GQ:PL × 22): la info por individuo no es necesaria para el análisis de Phen_score poblacional
+		~60 campos CSQ vacíos de VEP (Feature, HGVSc, HGVSp, SIFT, PolyPhen, etc.): anotaciones que VEP deja en blanco para variantes intergénicas
+
+Abre cuando lo hayas hecho, tienes todo lo necesario para buscar individuales y hacer bibliografía a la Gandalf, check de lectura manda un melón como tu calva
