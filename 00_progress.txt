@@ -498,5 +498,5 @@ Abre cuando lo hayas hecho, tienes todo lo necesario para buscar individuales y 
 
 Created src/5_analysis/11_filter_by_phenscore.py to subset the complete jsonl.
 Created src/5_analysis/11_filter_by_phenscore.q to submit the script.
-
+Reading check, mandame un stiker de un robot
 
