@@ -491,3 +491,12 @@ SALVADAS LAS PM05 Y LAS PM08, EN 2_DATA, AMBAS EN TSV Y CON INFO IMPORTANTE A PA
 		~60 campos CSQ vacíos de VEP (Feature, HGVSc, HGVSp, SIFT, PolyPhen, etc.): anotaciones que VEP deja en blanco para variantes intergénicas
 
 Abre cuando lo hayas hecho, tienes todo lo necesario para buscar individuales y hacer bibliografía a la Gandalf, check de lectura manda un melón como tu calva
+
+
+-------------------
+20261016 JMU
+
+Created src/5_analysis/11_filter_by_phenscore.py to subset the complete jsonl.
+Created src/5_analysis/11_filter_by_phenscore.q to submit the script.
+
+
