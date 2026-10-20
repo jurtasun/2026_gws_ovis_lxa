@@ -493,10 +493,39 @@ SALVADAS LAS PM05 Y LAS PM08, EN 2_DATA, AMBAS EN TSV Y CON INFO IMPORTANTE A PA
 Abre cuando lo hayas hecho, tienes todo lo necesario para buscar individuales y hacer bibliografía a la Gandalf, check de lectura manda un melón como tu calva
 
 
+
 -------------------
+
 20261016 JMU
 
 Created src/5_analysis/11_filter_by_phenscore.py to subset the complete jsonl.
 Created src/5_analysis/11_filter_by_phenscore.q to submit the script.
 Reading check, mandame un stiker de un robot
 
+
+
+-------------------
+
+20261016
+
+From entire JSON with pm05 and pm08, stored both TSV and JSONL with relevant columns
+
+TSV: jq = command-line JSON processor; -r = raw output (no quotes); @tsv = format selected fields as tab-separated; picks 10 fields by name from each JSON line.
+	jq -r '[.CHROM, .POS, .REF, .ALT, .FILTER, .AF[0], (.CSQ[0] | .Consequence, .IMPACT, .VARIANT_CLASS), .Phen_score] | @tsv' phen_score_tail_variants_pm05.jsonl > phen_score_tail_variants_pm05.tsv
+	jq -r '[.CHROM, .POS, .REF, .ALT, .FILTER, .AF[0], (.CSQ[0] | .Consequence, .IMPACT, .VARIANT_CLASS), .Phen_score] | @tsv' phen_score_tail_variants_pm08.jsonl > phen_score_tail_variants_pm08.tsv
+
+Slim JSONL: jq = same; -c = compact one-liner output; {CHROM, POS, ...} = rebuild each object keeping only those keys, drops everything else.
+	jq -c '{CHROM, POS, REF, ALT, FILTER, AF: .AF[0], Consequence: .CSQ[0].Consequence, IMPACT: .CSQ[0].IMPACT, VARIANT_CLASS: .CSQ[0].VARIANT_CLASS, Phen_score}' phen_score_tail_variants_pm05.jsonl > phen_score_tail_variants_pm05_slim.jsonl
+	jq -c '{CHROM, POS, REF, ALT, FILTER, AF: .AF[0], Consequence: .CSQ[0].Consequence, IMPACT: .CSQ[0].IMPACT, VARIANT_CLASS: .CSQ[0].VARIANT_CLASS, Phen_score}' phen_score_tail_variants_pm08.jsonl > phen_score_tail_variants_pm08_slim.jsonl
+
+Nota: The file was created or edited on Windows, which uses \r\n (carriage return + newline) at the end of each line. 
+Linux expects just \n. The sed command strips the \r characters in-place.
+
+sed -i 's/\r//' 11_filter_by_phenscore.q
+	sed — stream editor, edits text line by line
+	-i — in-place, overwrites the file directly
+	's/\r//' — substitute: find \r, replace with nothing (delete it)
+
+# Compare first 10 lines side by side
+head -n 5 phen_score_tail_variants_pm05_slim.jsonl | jq -r '[.CHROM, .POS, .Phen_score] | @tsv'
+head -n 5 phen_score_tail_variants_pm05_slim.tsv | awk '{print $1, $2, $10}'
