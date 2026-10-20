@@ -508,7 +508,7 @@ Reading check, mandame un stiker de un robot
 
 20261016
 
-From entire JSON with pm05 and pm08, stored both TSV and JSONL with relevant columns
+From entire JSON with pm05 and pm08, stored both SLIM TSV and SLIM JSONL with relevant columns
 
 TSV: jq = command-line JSON processor; -r = raw output (no quotes); @tsv = format selected fields as tab-separated; picks 10 fields by name from each JSON line.
 	jq -r '[.CHROM, .POS, .REF, .ALT, .FILTER, .AF[0], (.CSQ[0] | .Consequence, .IMPACT, .VARIANT_CLASS), .Phen_score] | @tsv' phen_score_tail_variants_pm05.jsonl > phen_score_tail_variants_pm05.tsv
@@ -529,3 +529,38 @@ sed -i 's/\r//' 11_filter_by_phenscore.q
 # Compare first 10 lines side by side
 head -n 5 phen_score_tail_variants_pm05_slim.jsonl | jq -r '[.CHROM, .POS, .Phen_score] | @tsv'
 head -n 5 phen_score_tail_variants_pm05_slim.tsv | awk '{print $1, $2, $10}'
+
+
+
+-------------------
+
+20261016
+
+From entire JSON with pm05 and pm08, stored FULL JSONL.GZ WITH ALL COLUMNS. Requested emoji al final [...]
+Check against the slim versions that data is identical.
+
+# Line counts should match
+wc -l phen_score_tail_variants_pm08_slim.jsonl
+gzcat variants_phen_score_pm08.jsonl.gz | wc -l
+
+# Compare first 3 lines CHROM/POS/Phen_score
+head -n 3 phen_score_tail_variants_pm08_slim.jsonl | jq -r '[.CHROM, .POS, .Phen_score] | @tsv'
+gzcat variants_phen_score_pm08.jsonl.gz | head -n 3 | jq -r '[.CHROM, .POS, .Phen_score] | @tsv'
+
+# Confirm gz has full fields (should show CSQ array etc)
+head -n 1 phen_score_tail_variants_pm08_slim.jsonl | jq 'keys'
+gzcat variants_phen_score_pm08.jsonl.gz | head -n 1 | jq 'keys'
+
+Slim .jsonl (10 fields): 
+	CSQ unpacked into 3 flat fields (Consequence, IMPACT, VARIANT_CLASS), samples/AC/AN/QUAL dropped. Same variants, lighter for downstream analysis.
+
+Full .jsonl.gz (12 fields): 
+	includes raw VEP annotation array (CSQ), per-sample genotypes (samples), and call-level metrics (AC, AN, QUAL).
+
+	AC, AN, QUAL — métricas de calidad del genotipado
+	CSQ — array completo de anotaciones VEP (lo descomprimimos en campos planos: Consequence, IMPACT, VARIANT_CLASS)
+	samples — los 22 bloques de genotipo individuales (GT:AD:DP:GQ:PL por muestra)
+
+gzcat variants_phen_score_pm08.jsonl.gz | head -n 1 | jq '{AC, AN, QUAL, CSQ: .CSQ[0], samples: .samples}'  | head -c 500
+
+[...] emoji de un Pokemon que no me espere!
