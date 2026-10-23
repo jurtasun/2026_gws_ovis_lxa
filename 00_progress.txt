@@ -564,3 +564,15 @@ Full .jsonl.gz (12 fields):
 gzcat variants_phen_score_pm08.jsonl.gz | head -n 1 | jq '{AC, AN, QUAL, CSQ: .CSQ[0], samples: .samples}'  | head -c 500
 
 [...] emoji de un Pokemon que no me espere!
+
+
+--------------------------
+20261023 JMU
+	
+	Added a script "5_analysis/plot_gv.py" to plot milk measurements, genetic values and GWS selected animals with +/- genotypes.
+	Plots are saved on 5_analysis/genval_visualization/
+	Info relevant to read plots:
+		ordeULT - milk produced by ewe between day 30 postpartum the end of lactation, DURING MOST RECENT LACTATION ONLY
+		tipoULT - milk produced by ewe between lambing (giving birth to lambs) to dat 120 postpartum, DURING MOST RECENT LACTATION ONLY
+		ordePROM - milk produced by ewe between day 30 postpartum the end of lactation, ACROSS ALL LIFE RECORDED LACTATIONS
+		tipoPROM - milk produced by ewe between lambing (giving birth to lambs) to dat 120 postpartum, ACROSS ALL LIFE RECORDED LACTATIONS
