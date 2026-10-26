@@ -564,3 +564,12 @@ Full .jsonl.gz (12 fields):
 gzcat variants_phen_score_pm08.jsonl.gz | head -n 1 | jq '{AC, AN, QUAL, CSQ: .CSQ[0], samples: .samples}'  | head -c 500
 
 [...] emoji de un Pokemon que no me espere!
+
+
+
+-------------------
+
+20261022
+
+	JUE: fill methods, versions and math phen score
+	JMU: draft plot of gv vs phenotype traits of documentation/cleanData2024.csv
