@@ -566,7 +566,6 @@ gzcat variants_phen_score_pm08.jsonl.gz | head -n 1 | jq '{AC, AN, QUAL, CSQ: .C
 [...] emoji de un Pokemon que no me espere!
 
 
-<<<<<<< HEAD
 
 -------------------
 
@@ -574,7 +573,8 @@ gzcat variants_phen_score_pm08.jsonl.gz | head -n 1 | jq '{AC, AN, QUAL, CSQ: .C
 
 	JUE: fill methods, versions and math phen score
 	JMU: draft plot of gv vs phenotype traits of documentation/cleanData2024.csv
-=======
+
+
 
 --------------------------
 20261023 JMU
@@ -586,4 +586,17 @@ gzcat variants_phen_score_pm08.jsonl.gz | head -n 1 | jq '{AC, AN, QUAL, CSQ: .C
 		tipoULT - milk produced by ewe between lambing (giving birth to lambs) to dat 120 postpartum, DURING MOST RECENT LACTATION ONLY
 		ordePROM - milk produced by ewe between day 30 postpartum the end of lactation, ACROSS ALL LIFE RECORDED LACTATIONS
 		tipoPROM - milk produced by ewe between lambing (giving birth to lambs) to dat 120 postpartum, ACROSS ALL LIFE RECORDED LACTATIONS
->>>>>>> 3b2d0158b1bf738d1503a987465d3968a7573dce
+
+
+
+--------------------------
+20261027 JMU
+
+	Many pneh_score of 1 and -1 was because MOST ANIMALS HAD NON CALLED GENOTYPES on some variants.
+	I have created save_and_plot_csq.py to filter those out, and added final_variants_csv, jsonl, piechart.pdf, piechart.png
+
+	NEXT STEPS:
+		JUE - fill in manuscript (tool versions and math formula)
+			- redo ideogram with Karyploter, using FINAL_VARIANTS.JSONL.GZ
+				- PLEASE make sure high values are GREEN, and low are RED
+		JMU - biblio review falcon eye of final variants
