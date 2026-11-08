@@ -600,3 +600,14 @@ gzcat variants_phen_score_pm08.jsonl.gz | head -n 1 | jq '{AC, AN, QUAL, CSQ: .C
 			- redo ideogram with Karyploter, using FINAL_VARIANTS.JSONL.GZ
 				- PLEASE make sure high values are GREEN, and low are RED
 		JMU - biblio review falcon eye of final variants
+
+
+
+--------------------------
+20261108
+
+	Updated versions of packages in manuscript (gatk, bcftools, vep, karyoploteR)
+	Uploaded the FINAL_VARIANTS_09GR.JSONL.GZ to save space on JEX
+	Change color palette to consinstent dark green
+	TO DO: run ideogram on the FINAL_VARIANTS_09GR with green / red palette
+	
