@@ -611,3 +611,22 @@ gzcat variants_phen_score_pm08.jsonl.gz | head -n 1 | jq '{AC, AN, QUAL, CSQ: .C
 	Change color palette to consinstent dark green
 	TO DO: run ideogram on the FINAL_VARIANTS_09GR with green / red palette
 	
+
+
+--------------------------
+20261110
+
+	Re-generated ideograms with phenscore pm0.5 and pm0.8 with green / red palette
+
+	Re-run ideogram on the FINAL_VARIANTS_09GR:
+
+	zcat ../../2_data/vep_annotated_variants/final_variants_0.9genratio.jsonl.gz | \
+	jq -r '[.CHROM, .POS, .REF, .ALT, .FILTER, .AF[0],
+			(.CSQ[0] | .Consequence, .IMPACT, .VARIANT_CLASS),
+			.Phen_score] | @tsv' \
+	> ../../2_data/vep_annotated_variants/final_variants_0.9genratio.tsv
+
+	Then re-run Rmd plotter with the tsv as input
+		phenscore0.5: 367 high, 215 low
+		phenscore0.5: 299 high, 159 low
+	

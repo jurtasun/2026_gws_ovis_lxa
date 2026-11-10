@@ -68,8 +68,8 @@ dir.create(outdir, showWarnings = FALSE, recursive = TRUE)
 phen_threshold <- 0.5
 
 # Colours: red = enriched in high yield (+), blue = enriched in low yield (-)
-HIGH_YIELD_COLOR <- "#d7263d"
-LOW_YIELD_COLOR  <- "#1f6fb2"
+HIGH_YIELD_COLOR <- "#00876C"
+LOW_YIELD_COLOR  <- "#d7263d"
 
 # Sheep ARS-UI_Ramb_v3.0 chromosome accession numbers
 # NC_056054.1 = chr1 ... NC_056079.1 = chr26, NC_056080.1 = X, NC_082741.1 = Y
@@ -115,9 +115,7 @@ sheep.genome <- toGRanges(data.frame(
 
 ```{r load_data, cache = T, echo = T, eval = T, warnings = F, messages = F}
 
-# # Input: tail variants produced by 9_plot_phen_score.py (abs(score) >= threshold)
-# path_to_tail_variants <- "../variants_visualization/phen_score_tail_variants.jsonl"
-path_to_tail_variants <- "../../2_data/vep_annotated_variants/phen_score_tail_variants_pm05.jsonl"
+
 
 # # Convert JSONL to TSV first (one-time, fast in shell):
 # jq -r '[.CHROM, .POS, .Phen_score] | @tsv' phen_score_tail_variants.jsonl > phen_score_tail_variants.tsv
@@ -138,17 +136,25 @@ path_to_tail_variants <- "../../2_data/vep_annotated_variants/phen_score_tail_va
 #   $1 >= -0.8 && $1 < -0.5 {lomod++}
 #   END {print "score > 0.8:  " hi "\n0.5 < score <= 0.8: " himod "\n-0.8 <= score < -0.5: " lomod "\nscore < -0.8: " lo}'
 
-# # Load the minimal tsv with just 3 columns
+
+
+# # Input: tail variants produced by 9_plot_phen_score.py (abs(score) >= threshold)
+# path_to_tail_variants <- "../../2_data/vep_annotated_variants/phen_score_tail_variants_pm05.jsonl"
+
+# Input with corrected phen score and no a lot o 1s and -1. 0.9 genratio
+path_to_tail_variants <- "../../2_data/vep_annotated_variants/final_variants_0.9genratio.jsonl.gz"
+
+# # Load the extended tsv with and extract the 3 columns
 # variants_df <- data.table::fread(
-#   sub(".jsonl", ".tsv", path_to_tail_variants),
-#   col.names = c("chr", "pos", "phen_score"), colClasses = c("character", "integer", "numeric")
+#   sub(".jsonl", ".tsv", path_to_tail_variants), header = FALSE, select = c(1L, 2L, 10L),
+#   col.names  = c("chr", "pos", "phen_score"),
 # ) |> as.data.frame(); head(variants_df); dim(variants_df)
 
 # Load the extended tsv with and extract the 3 columns
 variants_df <- data.table::fread(
-  sub(".jsonl", ".tsv", path_to_tail_variants), header = FALSE, select = c(1L, 2L, 11L),
-  col.names  = c("chr", "pos", "phen_score"),
-) |> as.data.frame(); head(variants_df); dim(variants_df)
+  sub(".jsonl.gz", ".tsv", path_to_tail_variants), header = FALSE, select = c(1L, 2L, 10L),
+  col.names = c("chr", "pos", "phen_score")
+) |> as.data.frame()
 
 # Restrict to nuclear chromosomes (exclude mito NC_001941.1 and unplaced NW_ scaffolds)
 variants_df <- variants_df[variants_df$chr %in% CHROM_ORDER, ]
@@ -170,8 +176,9 @@ gr_low <- makeGRangesFromDataFrame(variants_low, seqnames.field = "chr", start.f
 
 ```{r plot_ideogram, cache = T, echo = T, eval = T, warnings = F, messages = F, fig.width = 14, fig.height = 9}
 
-# Shared plot parameters
-# NOTE: p_ideogram is a FUNCTION, not a recorded plot
+
+
+# Shared plot parameters; NOTE: p_ideogram is a FUNCTION, not a recorded plot
 # recordPlot()/replayPlot() is incompatible with karyoploteR; call p_ideogram() fresh into each device instead.
 
 # Phen_score(p) = n^+ / N^+ - n^- / N^-
@@ -212,8 +219,7 @@ p_ideogram <- function() {
 
   kp <- plotKaryotype(genome = sheep.genome, plot.type = 1, plot.params = pp, 
                       main = paste0("Sheep WGS variant Phen_score ideogram: ARS-UI_Ramb_v3.0\n", subtitle), 
-                      cex.main = 0.75,
-                      chromosomes = CHROM_ORDER, 
+                      cex.main = 0.75, chromosomes = CHROM_ORDER, 
                       labels.plotter = function(kp, ...) {
         kpAddChromosomeNames(kp, chr.names = CHROM_LABELS[CHROM_ORDER], cex = 0.65)
       })
@@ -240,12 +246,14 @@ p_ideogram <- function() {
 }; p_ideogram()
 
 # Save figure
-pdf(file.path(outdir, "variants_ideogram_phen_score_pm05.pdf"), width = fig_width, height = fig_height)
+# pdf(file.path(outdir, "variants_ideogram_phen_score_pm05.pdf"), width = fig_width, height = fig_height)
+pdf(file.path(outdir, "final_variants_phenscore05_gr09.pdf"), width = fig_width, height = fig_height)
 p_ideogram()
 dev.off()
 
 # Save figure
-png(file.path(outdir, "variants_ideogram_phen_score_pm05.png"), width = fig_width, height = fig_height, units = "in", res = 300)
+# png(file.path(outdir, "variants_ideogram_phen_score_pm05.png"), width = fig_width, height = fig_height, units = "in", res = 300)
+png(file.path(outdir, "final_variants_phenscore05_gr09.png"), width = fig_width, height = fig_height, units = "in", res = 300)
 p_ideogram()
 dev.off()
 
@@ -266,8 +274,8 @@ stopifnot(
   sum(summary_df$low_yield[summary_df$chr  != "Total"]) == nrow(variants_low))
 
 # Save summary
-write.csv(summary_df, file.path(outdir, "variants_summary_phen_score_pm05.csv"), row.names = FALSE)
-
+# write.csv(summary_df, file.path(outdir, "variants_summary_phen_score_pm05.csv"), row.names = FALSE)
+write.csv(summary_df, file.path(outdir, "final_variants_phenscore05_gr09.csv"), row.names = FALSE)
 
 
 # Plot all tail variants (phen_score pm 0.8) ............................................
@@ -296,8 +304,7 @@ p_ideogram <- function() {
 
   kp <- plotKaryotype(genome = sheep.genome, plot.type = 1, plot.params = pp, 
                       main = paste0("Sheep WGS variant Phen_score ideogram: ARS-UI_Ramb_v3.0\n", subtitle), 
-                      cex.main = 0.75,
-                      chromosomes = CHROM_ORDER, 
+                      cex.main = 0.75, chromosomes = CHROM_ORDER, 
                       labels.plotter = function(kp, ...) {
         kpAddChromosomeNames(kp, chr.names = CHROM_LABELS[CHROM_ORDER], cex = 0.65)
       })
@@ -324,12 +331,14 @@ p_ideogram <- function() {
 }; p_ideogram()
 
 # Save figure
-pdf(file.path(outdir, "variants_ideogram_phen_score_pm08.pdf"), width = fig_width, height = fig_height)
+# pdf(file.path(outdir, "variants_ideogram_phen_score_pm08.pdf"), width = fig_width, height = fig_height)
+pdf(file.path(outdir, "final_variants_phenscore08_gr09.pdf"), width = fig_width, height = fig_height)
 p_ideogram()
 dev.off()
 
 # Save figure
-png(file.path(outdir, "variants_ideogram_phen_score_pm08.png"), width = fig_width, height = fig_height, units = "in", res = 300)
+# png(file.path(outdir, "variants_ideogram_phen_score_pm08.png"), width = fig_width, height = fig_height, units = "in", res = 300)
+png(file.path(outdir, "final_variants_phenscore08_gr09.png"), width = fig_width, height = fig_height, units = "in", res = 300)
 p_ideogram()
 dev.off()
 
@@ -350,7 +359,8 @@ stopifnot(
   sum(summary_df$low_yield[summary_df$chr  != "Total"]) == nrow(variants_low))
 
 # Save summary
-write.csv(summary_df, file.path(outdir, "variants_summary_phen_score_pm08.csv"), row.names = FALSE)
+# write.csv(summary_df, file.path(outdir, "variants_summary_phen_score_pm08.csv"), row.names = FALSE)
+write.csv(summary_df, file.path(outdir, "final_variants_phenscore08_gr09.csv"), row.names = FALSE)
 
 
 
