@@ -629,4 +629,25 @@ gzcat variants_phen_score_pm08.jsonl.gz | head -n 1 | jq '{AC, AN, QUAL, CSQ: .C
 	Then re-run Rmd plotter with the tsv as input
 		phenscore0.5: 367 high, 215 low
 		phenscore0.5: 299 high, 159 low
-	
+
+20261117
+
+	Quick summary of relevant genes with 3 or more mutations, separated by phenotype association:
+		+
+			0.92 and 0.8 - KLHDC10 (171 mut)
+			0.92 and 0.8 - ZC3HC1 (6 mut)
+			0.8 - TLE3 (5 muts)
+			0.83 - TJP1/zo-1 (3 muts)
+			0.83 - MLXIPL/cherbp (1 mut, 4 transcripts)
+			0.83 - U6 (25 mut)
+			0.81 - ATP10B (22mut)
+			0.8 - LILRA4 (3 mut)
+			0.8 - MDGA2 (4 mut)
+			0.81 - SIPA1L3 (4 mut)
+			0.8 - DNAI3 (4mut)
+		-
+			-0.8 - TMEM161B (4mut)
+			-0.8 - LPAR3 (3 muts)
+			-0.8 - ABCC4 (3 mut)
+		
+		only KNOWN GENES, still missing UNAMED GENES, lncRNA and INTERGENIC VARIANTS on this list 
