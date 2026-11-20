@@ -58,8 +58,13 @@ def main():
             return f"{symbols} ({gene_id})" if symbols else gene_id
         return symbols
 
+    direction_colors = {1: HexColor("#00876C"), -1: HexColor("#D7263D")}
+
+    def directions(gene):
+        return {1 if variants[i]["Phen_score"] > 0 else -1 for i in gene["records"]}
+
     rows = sorted(
-        ((label(gene_id, gene), len(gene["records"]), biotype(gene))
+        ((label(gene_id, gene), len(gene["records"]), biotype(gene), directions(gene))
          for gene_id, gene in genes.items()),
         key=lambda row: (-row[1], row[0])
     )
@@ -104,7 +109,7 @@ def main():
             fig.setFillColor(ink)
             fig.setFont("Helvetica", 8)
             fig.drawCentredString(x, top + 15, str(value))
-        for index, (name, count, group) in enumerate(rows[col * columns:(col + 1) * columns]):
+        for index, (name, count, group, signs) in enumerate(rows[col * columns:(col + 1) * columns]):
             y = top - index * row_gap
             fig.setFont("Helvetica", 8)
             fig.setFillColor(ink)
@@ -113,7 +118,13 @@ def main():
             fig.setFillColor(COLORS[group])
             fig.rect(x0, y - 2.6, width, 5.2, stroke=0, fill=1)
             fig.setFillColor(ink)
-            fig.drawString(x0 + width + 4, y - 2.5, str(count))
+            count_x = x0 + width + 4
+            fig.drawString(count_x, y - 2.5, str(count))
+            dot_x = count_x + fig.stringWidth(str(count), "Helvetica", 8) + 6
+            for dot_index, sign in enumerate(sorted(signs, reverse=True)):
+                fig.setFillColor(direction_colors[sign])
+                fig.circle(dot_x + dot_index * 7, y, 2.25, fill=1, stroke=0)
+
     fig.setFillColor(ink)
     fig.setFont("Helvetica-Bold", 9)
     fig.drawString(22, 25, "VEP biotype (number of gene IDs)")
@@ -124,7 +135,20 @@ def main():
         fig.setFillColor(ink)
         fig.setFont("Helvetica", 9)
         fig.drawString(x + 13, 25, f"{group} ({totals[group]} genes)")
+    fig.setFillColor(ink)
+    fig.setFont("Helvetica-Bold", 9)
+    fig.drawString(22, 43, "Phenotype-score direction")
+    for x, sign, description in (
+        (205, 1, "Positive: higher carrier proportion in high-yield group"),
+        (490, -1, "Negative: higher carrier proportion in low-yield group"),
+    ):
+        fig.setFillColor(direction_colors[sign])
+        fig.circle(x + 4, 46, 2.25, fill=1, stroke=0)
+        fig.setFillColor(ink)
+        fig.setFont("Helvetica", 9)
+        fig.drawString(x + 13, 43, description)
     shared.export(fig, output)
+    print("Gene score directions:", Counter(tuple(sorted(row[3])) for row in rows))
     print(f"{len(genes)} genes; {intergenic} intergenic records; {len(lnc_records)} records annotated to lncRNA.")
 
 
