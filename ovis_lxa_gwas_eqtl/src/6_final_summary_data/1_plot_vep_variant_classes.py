@@ -15,7 +15,7 @@ REPORT = (
     HERE.parent / "4_variants" / "filtered_finetuned"
     / "cohort.filtered.vep.vcf.gz_summary.html"
 )
-OUTPUT = HERE / "vep_variant_classes"
+OUTPUT = HERE / "1_vep_variant_classes"
 
 
 def read_counts():

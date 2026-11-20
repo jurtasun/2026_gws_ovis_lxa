@@ -1,0 +1,409 @@
+---
+title: "WGS variants in Ovis lxa and corrleation with phenotypical traits"
+author: "MRC LMS: Jesus Urtasun Elizari; VU Amsterdam Josemari Urtasnu Elizari"
+date: "`r format(Sys.time(), '%d %B %Y')`"
+output:
+  rmdformats::robobook:
+    self_contained: true
+    code_folding: hide
+    thumbnails: false
+    lightbox: true
+    gallery: false
+    highlight: tango
+    number_sections: true
+editor_options: 
+  chunk_output_type: console
+---
+
+```{r setup, include = FALSE}
+
+# Load packages from renv
+# Install the plotting packages in the R library before rendering.
+
+# # Install some packages and save them in the rev
+# renv::install("jsonlite", project = "renv")
+# renv::install("bioc::karyoploteR", project = "renv")
+# renv::snapshot(project = "renv")
+
+```
+
+
+# Data source
+
+* (...)
+
+# Data preprocessing
+
+* (...)
+
+## Import libraries
+
+```{r import, cache = T, echo = T, eval = T, warnings = F, messages = F}
+
+suppressPackageStartupMessages({
+  library(jsonlite)
+  library(data.table)
+  library(optparse)
+  library(rtracklayer)
+  library(ggplot2)
+  library(karyoploteR)
+  library(GenomicRanges)
+})
+
+# Set working directory
+workdir <- dirname(knitr::current_input(dir = TRUE))
+setwd(workdir)
+
+```
+
+## Parameters
+
+```{r params, cache = T, echo = T, eval = T, warnings = F, messages = F}
+
+# Output directory
+outdir <- "results"
+dir.create(outdir, showWarnings = FALSE, recursive = TRUE)
+
+# Phen_score threshold — variants beyond this are considered discriminating
+phen_threshold <- 0.5
+
+# Colours: red = enriched in high yield (+), blue = enriched in low yield (-)
+HIGH_YIELD_COLOR <- "#00876C"
+LOW_YIELD_COLOR  <- "#d7263d"
+
+# Sheep ARS-UI_Ramb_v3.0 chromosome accession numbers
+# NC_056054.1 = chr1 ... NC_056079.1 = chr26, NC_056080.1 = X, NC_082741.1 = Y
+CHROM_ORDER <- c(
+  "NC_056054.1", "NC_056055.1", "NC_056056.1", "NC_056057.1", "NC_056058.1",
+  "NC_056059.1", "NC_056060.1", "NC_056061.1", "NC_056062.1", "NC_056063.1",
+  "NC_056064.1", "NC_056065.1", "NC_056066.1", "NC_056067.1", "NC_056068.1",
+  "NC_056069.1", "NC_056070.1", "NC_056071.1", "NC_056072.1", "NC_056073.1",
+  "NC_056074.1", "NC_056075.1", "NC_056076.1", "NC_056077.1", "NC_056078.1",
+  "NC_056079.1", "NC_056080.1", "NC_082741.1"
+)
+
+# Human-readable axis labels: 1-26, X, Y
+CHROM_LABELS <- c(as.character(1:26), "X", "Y")
+names(CHROM_LABELS) <- CHROM_ORDER
+
+# Sheep chromosome lengths (bp) from ARS-UI_Ramb_v3.0 FASTA index
+# Source: samtools faidx ARS-UI_Ramb_v3.0.fa; cut -f1,2 ARS-UI_Ramb_v3.0.fa.fai
+# cut -f1,2 ../../2_data/reference_genomes/Ovis_aries/ARS-UI_Ramb_v3.0/sequence/ARS-UI_Ramb_v3.0.fa.fai
+CHROM_LENGTHS <- c(
+  "NC_056054.1" = 277016697, "NC_056055.1" = 258374996, "NC_056056.1" = 227326743,
+  "NC_056057.1" = 119755000, "NC_056058.1" = 116963843, "NC_056059.1" = 110912079,
+  "NC_056060.1" = 106403543, "NC_056061.1" =  99107376, "NC_056062.1" =  97163499,
+  "NC_056063.1" =  96437049, "NC_056064.1" =  90272559, "NC_056065.1" =  84240506,
+  "NC_056066.1" =  81561294, "NC_056067.1" =  79343506, "NC_056068.1" =  78023282,
+  "NC_056069.1" =  73622987, "NC_056070.1" =  72489754, "NC_056071.1" =  66025920,
+  "NC_056072.1" =  65382562, "NC_056073.1" =  64191795, "NC_056074.1" =  64004695,
+  "NC_056075.1" =  63281231, "NC_056076.1" =  62440644, "NC_056077.1" =  42630236,
+  "NC_056078.1" =  44863754, "NC_056079.1" =  45052359, "NC_056080.1" = 143171725,
+  "NC_082741.1" =  25917078
+)
+
+# Build GRanges genome object for karyoploteR
+sheep.genome <- toGRanges(data.frame(
+  chr = CHROM_ORDER,
+  start = 1,
+  end = unname(CHROM_LENGTHS[CHROM_ORDER])
+))
+
+```
+
+## Load data
+
+```{r load_data, cache = T, echo = T, eval = T, warnings = F, messages = F}
+
+
+
+# # Convert JSONL to TSV first (one-time, fast in shell):
+# jq -r '[.CHROM, .POS, .Phen_score] | @tsv' phen_score_tail_variants.jsonl > phen_score_tail_variants.tsv
+
+# # Check phen_score on json
+# jq -r '.Phen_score' phen_score_tail_variants.jsonl | awk '
+#   $1 >  0 {pos++}
+#   $1 <= 0 {neg++}
+#   $1 >  0.8 {hi++}
+#   $1 < -0.8 {lo++}
+#   END {print "positive: " pos "\nnegative: " neg "\nscore > 0.8: " hi "\nscore < -0.8: " lo}'
+
+# # Check phen_score on tsv
+# awk '{print $3}' phen_score_tail_variants.tsv | awk '
+#   $1 >  0.8 {hi++}
+#   $1 < -0.8 {lo++}
+#   $1 >  0.5 && $1 <= 0.8 {himod++}
+#   $1 >= -0.8 && $1 < -0.5 {lomod++}
+#   END {print "score > 0.8:  " hi "\n0.5 < score <= 0.8: " himod "\n-0.8 <= score < -0.5: " lomod "\nscore < -0.8: " lo}'
+
+
+
+# # Input: tail variants produced by 9_plot_phen_score.py (abs(score) >= threshold)
+# path_to_tail_variants <- "../../2_data/vep_annotated_variants/phen_score_tail_variants_pm05.jsonl"
+
+# Input with corrected phen score and no a lot o 1s and -1. 0.9 genratio
+path_to_tail_variants <- "../2_data/vep_annotated_variants/final_variants_0.9genratio.jsonl.gz"
+
+# # Load the extended tsv with and extract the 3 columns
+# variants_df <- data.table::fread(
+#   sub(".jsonl", ".tsv", path_to_tail_variants), header = FALSE, select = c(1L, 2L, 10L),
+#   col.names  = c("chr", "pos", "phen_score"),
+# ) |> as.data.frame(); head(variants_df); dim(variants_df)
+
+# Load the extended tsv with and extract the 3 columns
+variants_df <- data.table::fread(
+  sub(".jsonl.gz", ".tsv", path_to_tail_variants), header = FALSE, select = c(1L, 2L, 10L),
+  col.names = c("chr", "pos", "phen_score")
+) |> as.data.frame()
+
+# Restrict to nuclear chromosomes (exclude mito NC_001941.1 and unplaced NW_ scaffolds)
+variants_df <- variants_df[variants_df$chr %in% CHROM_ORDER, ]
+
+# Split by Phen_score direction
+variants_high <- variants_df[variants_df$phen_score >  phen_threshold, ]  # enriched in high yield
+variants_low  <- variants_df[variants_df$phen_score < -phen_threshold, ]  # enriched in low yield
+
+message(sprintf("High yield variants (score > %g):  %d", phen_threshold, nrow(variants_high)))
+message(sprintf("Low yield variants  (score < -%g): %d", phen_threshold, nrow(variants_low)))
+
+# Build GRanges for plotting — point variants (start == end == POS)
+gr_high <- makeGRangesFromDataFrame(variants_high, seqnames.field = "chr", start.field = "pos", end.field = "pos")
+gr_low <- makeGRangesFromDataFrame(variants_low, seqnames.field = "chr", start.field = "pos", end.field = "pos")
+
+```
+
+## Plot ideogram
+
+```{r plot_ideogram, cache = T, echo = T, eval = T, warnings = F, messages = F, fig.width = 14, fig.height = 9}
+
+
+
+# Shared plot parameters; NOTE: p_ideogram is a FUNCTION, not a recorded plot
+# recordPlot()/replayPlot() is incompatible with karyoploteR; call p_ideogram() fresh into each device instead.
+
+# Phen_score(p) = n^+ / N^+ - n^- / N^-
+# where n^+, n^- are the number of ALT carriers in the high- and low-yield groups, and N^+ = 12, N^- = 10 are the group sizes.
+
+# Parameters for plot
+pp <- getDefaultPlotParams(plot.type = 1)
+pp$data1height <- 100; pp$ideogramheight <- 20
+fig_width <- 12; fig_height <- 12
+pp$topmargin <- 190; pp$bottommargin <- 90
+pp$leftmargin <- 0.12; pp$rightmargin <- 0.34
+
+
+
+# Plot all tail variants (phen_score pm 0.5) ............................................
+
+phen_threshold = 0.5
+
+# Split by Phen_score direction
+variants_high <- variants_df[variants_df$phen_score >  phen_threshold, ]  # enriched in high yield
+variants_low  <- variants_df[variants_df$phen_score < -phen_threshold, ]  # enriched in low yield
+message(sprintf("High yield variants (score > %g):  %d", phen_threshold, nrow(variants_high)))
+message(sprintf("Low yield variants  (score < -%g): %d", phen_threshold, nrow(variants_low)))
+
+# Build GRanges for plotting — point variants (start == end == POS)
+gr_high <- makeGRangesFromDataFrame(variants_high, seqnames.field = "chr", start.field = "pos", end.field = "pos")
+gr_low <- makeGRangesFromDataFrame(variants_low, seqnames.field = "chr", start.field = "pos", end.field = "pos")
+
+# Subtitle with variant counts
+subtitle <- sprintf(
+  "%d variants enriched in high yield (red), %d enriched in low yield (blue) | |Phen_score| > %g",
+  nrow(variants_high), nrow(variants_low), phen_threshold); subtitle
+
+p_ideogram <- function() {
+
+  # cex = character expansion — a scaling factor for text size.
+  # cex = 1: default size, cex = 0.65: 65% of default (smaller), cex = 1.5: 150% of default (larger)
+
+  kp <- plotKaryotype(genome = sheep.genome, plot.type = 1, plot.params = pp, 
+                      main = paste0("Sheep WGS variant Phen_score ideogram: ARS-UI_Ramb_v3.0\n", subtitle), 
+                      cex.main = 0.75, chromosomes = CHROM_ORDER, 
+                      labels.plotter = function(kp, ...) {
+        kpAddChromosomeNames(kp, chr.names = CHROM_LABELS[CHROM_ORDER], cex = 0.65)
+      })
+  
+  # Mb scale: major ticks every 50 Mb, minor every 10 Mb
+  kpAddBaseNumbers(kp, tick.dist = 50e6, minor.tick.dist = 10e6, cex = 0.45)
+
+  # Plot variants as vertical segments over the chromosome ideogram
+  kpSegments(kp, data = gr_high, y0 = 0, y1 = 1, col = HIGH_YIELD_COLOR, lwd = 0.8, data.panel = 1)
+  kpSegments(kp, data = gr_low,  y0 = 0, y1 = 1, col = LOW_YIELD_COLOR,  lwd = 0.8, data.panel = 1)
+
+  # Full-figure overlay (0-1 x 0-1), reliable regardless of device size
+  par(fig = c(0, 1, 0, 1), oma = c(0, 0, 0, 0), mar = c(0, 0, 0, 0), new = TRUE, xpd = NA); plot.new()
+  
+  # Manual draw egend
+  legend(x = 0.78, y = 0.5, xjust = 0, yjust = 0.5,
+    legend = c(paste0("High yield (Phen_score > ",  phen_threshold, ")"), 
+               paste0("Low yield  (Phen_score < -", phen_threshold, ")")), 
+    col = c(HIGH_YIELD_COLOR, LOW_YIELD_COLOR),
+    lwd = 3, seg.len = 1.2, bty = "n", cex = 0.8, y.intersp = 1.8)
+  
+  box(which = "figure", lty = 1)
+
+}; p_ideogram()
+
+# Save figure
+# pdf(file.path(outdir, "variants_ideogram_phen_score_pm05.pdf"), width = fig_width, height = fig_height)
+pdf(file.path(outdir, "final_variants_phenscore05_gr09.pdf"), width = fig_width, height = fig_height)
+p_ideogram()
+dev.off()
+
+# Save figure
+# png(file.path(outdir, "variants_ideogram_phen_score_pm05.png"), width = fig_width, height = fig_height, units = "in", res = 300)
+png(file.path(outdir, "final_variants_phenscore05_gr09.png"), width = fig_width, height = fig_height, units = "in", res = 300)
+p_ideogram()
+dev.off()
+
+# Prepare variants per chromosome per group
+summary_df <- data.frame(
+  chr = CHROM_ORDER, chr_label = CHROM_LABELS[CHROM_ORDER],
+  high_yield = sapply(CHROM_ORDER, function(c) sum(variants_high$chr == c)),
+  low_yield = sapply(CHROM_ORDER, function(c) sum(variants_low$chr  == c)))
+
+# Store summary file
+summary_df <- rbind( summary_df, data.frame(chr = "Total", chr_label = "Total", 
+                                            high_yield = sum(summary_df$high_yield),
+                                            low_yield = sum(summary_df$low_yield))); summary_df
+
+# Sanity check: totals must match nrow counts from load step
+stopifnot(
+  sum(summary_df$high_yield[summary_df$chr != "Total"]) == nrow(variants_high),
+  sum(summary_df$low_yield[summary_df$chr  != "Total"]) == nrow(variants_low))
+
+# Save summary
+# write.csv(summary_df, file.path(outdir, "variants_summary_phen_score_pm05.csv"), row.names = FALSE)
+write.csv(summary_df, file.path(outdir, "final_variants_phenscore05_gr09.csv"), row.names = FALSE)
+
+
+# Plot all tail variants (phen_score pm 0.8) ............................................
+
+phen_threshold = 0.8
+
+# Split by Phen_score direction
+variants_high <- variants_df[variants_df$phen_score >=  phen_threshold, ]  # enriched in high yield
+variants_low  <- variants_df[variants_df$phen_score <= -phen_threshold, ]  # enriched in low yield
+message(sprintf("High yield variants (score >= %g):  %d", phen_threshold, nrow(variants_high)))
+message(sprintf("Low yield variants  (score <= -%g): %d", phen_threshold, nrow(variants_low)))
+
+# Build GRanges for plotting — point variants (start == end == POS)
+gr_high <- makeGRangesFromDataFrame(variants_high, seqnames.field = "chr", start.field = "pos", end.field = "pos")
+gr_low <- makeGRangesFromDataFrame(variants_low, seqnames.field = "chr", start.field = "pos", end.field = "pos")
+
+# Candidate records per megabase of reference chromosome, by score direction.
+counts_by_chr <- function(variants) {
+  as.integer(table(factor(variants$chr, levels = CHROM_ORDER)))
+}
+length_mb <- as.numeric(CHROM_LENGTHS[CHROM_ORDER]) / 1e6
+density_high <- counts_by_chr(variants_high) / length_mb
+density_low <- counts_by_chr(variants_low) / length_mb
+density_limit <- max(0.5, ceiling(2 * max(density_high, density_low)) / 2)
+density_ticks <- pretty(c(0, density_limit), n = 4)
+density_ticks <- density_ticks[density_ticks >= 0 & density_ticks <= density_limit]
+
+# Subtitle with variant counts
+subtitle <- sprintf(
+  "%d variants enriched in high yield (green), %d enriched in low yield (red) | |Phen_score| >= %g",
+  nrow(variants_high), nrow(variants_low), phen_threshold); subtitle
+
+pp$leftmargin <- 0.385; pp$rightmargin <- 0.075
+
+p_ideogram <- function() {
+
+  # cex = character expansion — a scaling factor for text size.
+  # cex = 1: default size, cex = 0.65: 65% of default (smaller), cex = 1.5: 150% of default (larger)
+
+  kp <- plotKaryotype(genome = sheep.genome, plot.type = 1, plot.params = pp, 
+                      main = paste0("Sheep WGS variant Phen_score ideogram: ARS-UI_Ramb_v3.0\n", subtitle), 
+                      cex.main = 0.75, chromosomes = CHROM_ORDER, 
+                      labels.plotter = function(kp, ...) NULL)
+
+  # Mb scale: major ticks every 50 Mb, minor every 10 Mb
+  kpAddBaseNumbers(kp, tick.dist = 50e6, minor.tick.dist = 10e6, cex = 0.45)
+
+  # Plot variants as vertical segments over the chromosome ideogram
+  kpSegments(kp, data = gr_high, y0 = 0, y1 = 1, col = HIGH_YIELD_COLOR, lwd = 0.8, data.panel = 1)
+  kpSegments(kp, data = gr_low,  y0 = 0, y1 = 1, col = LOW_YIELD_COLOR,  lwd = 0.8, data.panel = 1)
+
+  # Capture chromosome row positions before opening the figure overlay.
+  centers <- kp$coord.change.function(
+    chr = CHROM_ORDER, y = rep(0.5, length(CHROM_ORDER)), data.panel = "ideogram"
+  )$y
+  rows <- grconvertY(centers, from = "user", to = "ndc")
+  bar_half_height <- min(abs(diff(rows))) * 0.10
+
+  # Draw the density bars to the left and the ideograms to the right.
+  par(fig = c(0, 1, 0, 1), oma = rep(0, 4), mar = rep(0, 4), new = TRUE, xpd = NA)
+  plot.new()
+  plot.window(xlim = c(0, 1), ylim = c(0, 1), xaxs = "i", yaxs = "i")
+  text(0.310, rows, unname(CHROM_LABELS[CHROM_ORDER]), cex = 0.65)
+  density_x <- function(value) 0.268 - 0.220 * value / density_limit
+  text(0.158, 0.952, "Candidate variants per Mb", font = 2, cex = 0.8)
+  tick_x <- density_x(density_ticks)
+  segments(tick_x, min(rows) - 0.007, tick_x, max(rows) + 0.009, col = "#DEE4EA")
+  text(tick_x, max(rows) + 0.015, format(density_ticks, trim = TRUE), cex = 0.65)
+  segments(density_x(0), rows, density_x(density_limit), rows, col = "#F0F2F4")
+  for (series in list(list(values = density_high, offset = 1, color = HIGH_YIELD_COLOR),
+                      list(values = density_low, offset = -1, color = LOW_YIELD_COLOR))) {
+    present <- series$values > 0
+    y <- rows[present] + series$offset * bar_half_height
+    rect(density_x(series$values[present]), y - bar_half_height * 0.8, density_x(0),
+         y + bar_half_height * 0.8, col = series$color, border = NA)
+  }
+
+  legend(0.71, 0.55, xjust = 0, yjust = 1, bty = "n", lwd = 3, cex = 0.75,
+         legend = sprintf(c("Positive score (%d)", "Negative score (%d)"),
+                          c(nrow(variants_high), nrow(variants_low))),
+         col = c(HIGH_YIELD_COLOR, LOW_YIELD_COLOR))
+  box(which = "figure", lty = 1)
+
+}; p_ideogram()
+
+# Save figure
+# pdf(file.path(outdir, "variants_ideogram_phen_score_pm08.pdf"), width = fig_width, height = fig_height)
+pdf(file.path(workdir, "2_final_variants_ideogram.pdf"), width = fig_width, height = fig_height)
+p_ideogram()
+dev.off()
+
+# Save figure
+# png(file.path(outdir, "variants_ideogram_phen_score_pm08.png"), width = fig_width, height = fig_height, units = "in", res = 300)
+png(file.path(workdir, "2_final_variants_ideogram.png"), width = fig_width, height = fig_height, units = "in", res = 300)
+p_ideogram()
+dev.off()
+
+# Prepare variants per chromosome per group
+summary_df <- data.frame(
+  chr = CHROM_ORDER, chr_label = CHROM_LABELS[CHROM_ORDER],
+  high_yield = sapply(CHROM_ORDER, function(c) sum(variants_high$chr == c)),
+  low_yield = sapply(CHROM_ORDER, function(c) sum(variants_low$chr  == c)))
+
+# Store summary file
+summary_df <- rbind( summary_df, data.frame(chr = "Total", chr_label = "Total", 
+                                            high_yield = sum(summary_df$high_yield),
+                                            low_yield = sum(summary_df$low_yield))); summary_df
+
+# Sanity check: totals must match nrow counts from load step
+stopifnot(
+  sum(summary_df$high_yield[summary_df$chr != "Total"]) == nrow(variants_high),
+  sum(summary_df$low_yield[summary_df$chr  != "Total"]) == nrow(variants_low))
+
+# Save summary
+# write.csv(summary_df, file.path(outdir, "variants_summary_phen_score_pm08.csv"), row.names = FALSE)
+write.csv(summary_df, file.path(outdir, "final_variants_phenscore08_gr09.csv"), row.names = FALSE)
+
+
+
+```
+
+## Reproducibility
+
+* Software and package versions used in this analysis
+
+```{r reproducibility, cache = T, echo = T, eval = T, warnings = F, messages = F, fig.height = 12, fig.width = 10}
+
+sessionInfo()
+
+```
+
