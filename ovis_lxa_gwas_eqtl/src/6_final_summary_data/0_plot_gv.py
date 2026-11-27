@@ -73,10 +73,10 @@ def main():
         clean_data[i]["phen"] = pheno_dict[i]
 
     fig, ax = plt.subplots(figsize=(22, 12))
-    plot_milk_data(clean_data, "ordeULT", ax)
+    plot_milk_data(clean_data, "tipoULT", ax)
     fig.tight_layout()
-    fig.savefig(here / "0_ordeULT.pdf", bbox_inches="tight")
-    fig.savefig(here / "0_ordeULT.png", dpi=300, bbox_inches="tight")
+    fig.savefig(here / "0_tipoULT.pdf", bbox_inches="tight")
+    fig.savefig(here / "0_tipoULT.png", dpi=300, bbox_inches="tight")
     plt.close(fig)
 
 
