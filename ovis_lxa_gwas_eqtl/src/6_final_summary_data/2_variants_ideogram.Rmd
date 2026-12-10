@@ -299,16 +299,15 @@ counts_by_chr <- function(variants) {
 length_mb <- as.numeric(CHROM_LENGTHS[CHROM_ORDER]) / 1e6
 density_high <- counts_by_chr(variants_high) / length_mb
 density_low <- counts_by_chr(variants_low) / length_mb
-density_limit <- max(0.5, ceiling(2 * max(density_high, density_low)) / 2)
-density_ticks <- pretty(c(0, density_limit), n = 4)
-density_ticks <- density_ticks[density_ticks >= 0 & density_ticks <= density_limit]
+density_limit <- 1.75
+density_ticks <- seq(0, density_limit, by = 0.25)
 
 # Subtitle with variant counts
 subtitle <- sprintf(
   "%d variants enriched in high yield (green), %d enriched in low yield (red) | |Phen_score| >= %g",
   nrow(variants_high), nrow(variants_low), phen_threshold); subtitle
 
-pp$leftmargin <- 0.385; pp$rightmargin <- 0.075
+pp$leftmargin <- 0.360; pp$rightmargin <- 0.100
 
 p_ideogram <- function() {
 
@@ -316,7 +315,7 @@ p_ideogram <- function() {
   # cex = 1: default size, cex = 0.65: 65% of default (smaller), cex = 1.5: 150% of default (larger)
 
   kp <- plotKaryotype(genome = sheep.genome, plot.type = 1, plot.params = pp, 
-                      main = paste0("Sheep WGS variant Phen_score ideogram: ARS-UI_Ramb_v3.0\n", subtitle), 
+                      main = "", 
                       cex.main = 0.75, chromosomes = CHROM_ORDER, 
                       labels.plotter = function(kp, ...) NULL)
 
@@ -338,12 +337,14 @@ p_ideogram <- function() {
   par(fig = c(0, 1, 0, 1), oma = rep(0, 4), mar = rep(0, 4), new = TRUE, xpd = NA)
   plot.new()
   plot.window(xlim = c(0, 1), ylim = c(0, 1), xaxs = "i", yaxs = "i")
-  text(0.310, rows, unname(CHROM_LABELS[CHROM_ORDER]), cex = 0.65)
-  density_x <- function(value) 0.268 - 0.220 * value / density_limit
-  text(0.158, 0.952, "Candidate variants per Mb", font = 2, cex = 0.8)
+  text(0.320, rows, unname(CHROM_LABELS[CHROM_ORDER]), cex = 0.75)
+  density_x <- function(value) 0.282 - 0.220 * value / density_limit
+  text(0.172, 0.974, "Candidate variants per Mb", font = 2, cex = 0.8)
+  text(0.320, 0.974, "Chromosome", font = 2, cex = 0.8)
+  text(0.630, 0.974, "Variant location across chromosomes", font = 2, cex = 0.8)
   tick_x <- density_x(density_ticks)
   segments(tick_x, min(rows) - 0.007, tick_x, max(rows) + 0.009, col = "#DEE4EA")
-  text(tick_x, max(rows) + 0.015, format(density_ticks, trim = TRUE), cex = 0.65)
+  text(tick_x, max(rows) + 0.015, format(density_ticks, trim = TRUE, drop0trailing = TRUE), cex = 0.72)
   segments(density_x(0), rows, density_x(density_limit), rows, col = "#F0F2F4")
   for (series in list(list(values = density_high, offset = 1, color = HIGH_YIELD_COLOR),
                       list(values = density_low, offset = -1, color = LOW_YIELD_COLOR))) {
@@ -353,8 +354,9 @@ p_ideogram <- function() {
          y + bar_half_height * 0.8, col = series$color, border = NA)
   }
 
-  legend(0.71, 0.55, xjust = 0, yjust = 1, bty = "n", lwd = 3, cex = 0.75,
-         legend = sprintf(c("Positive score (%d)", "Negative score (%d)"),
+  legend(0.71, 0.55, xjust = 0, yjust = 1, bty = "n", lwd = 3, cex = 0.87,
+         legend = sprintf(c("Phen score >= %g (%d)", "Phen score <= %g (%d)"),
+                          c(phen_threshold, -phen_threshold),
                           c(nrow(variants_high), nrow(variants_low))),
          col = c(HIGH_YIELD_COLOR, LOW_YIELD_COLOR))
   box(which = "figure", lty = 1)

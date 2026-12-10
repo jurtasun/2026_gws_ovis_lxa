@@ -1,4 +1,4 @@
-﻿"""Generate the cohort-wide VEP variant-class figure (PDF and 300 dpi PNG).
+"""Generate the cohort-wide VEP variant-class figure (PDF and 300 dpi PNG).
 
 Dependencies: reportlab, pypdfium2, Pillow.
 """
@@ -37,13 +37,13 @@ def read_counts():
 
 def make_figure(counts, total):
     categories = [
-        ("SNVs", counts["SNV"], "#356A9A"),
-        ("Insertions and deletions", counts["insertion"] + counts["deletion"], "#D58D33"),
+        ("SNVs", counts["SNV"], "#74469A"),
+        ("Insertions and deletions", counts["insertion"] + counts["deletion"], "#AA4F3E"),
         ("Sequence alterations", counts["sequence_alteration"], "#858F99"),
     ]
 
     pdf_path = OUTPUT.with_suffix(".pdf")
-    figure = canvas.Canvas(str(pdf_path), pagesize=(410, 210))
+    figure = canvas.Canvas(str(pdf_path), pagesize=(430, 210))
     figure.setTitle("VEP variant classes")
     figure.setFillColor(HexColor("#182330"))
     figure.setFont("Helvetica-Bold", 15)
@@ -51,24 +51,27 @@ def make_figure(counts, total):
     figure.setFont("Helvetica", 10)
     figure.drawString(18, 168, f"{total:,} quality-filtered variant records")
 
-    angle = 90
+    center_x, center_y, radius = 195, 83, 66
+    angle = 55
     for _, count, color in categories:
         extent = 360 * count / total
         figure.setFillColor(HexColor(color))
         figure.setStrokeColor(white)
         figure.setLineWidth(0.8)
-        figure.wedge(18, 17, 150, 149, angle, extent, stroke=1, fill=1)
+        figure.wedge(center_x - radius, center_y - radius,
+                     center_x + radius, center_y + radius,
+                     angle, extent, stroke=1, fill=1)
         angle += extent
 
-    for index, (label, count, color) in enumerate(categories):
-        y = 122 - 37 * index
+    label_positions = [(283, 125), (283, 83), (283, 41)]
+    for (label, count, color), (x, y) in zip(categories, label_positions):
         figure.setFillColor(HexColor(color))
-        figure.rect(171, y - 1, 9, 9, fill=1, stroke=0)
+        figure.rect(x - 13, y, 8, 8, fill=1, stroke=0)
         figure.setFillColor(HexColor("#182330"))
         figure.setFont("Helvetica-Bold", 11)
-        figure.drawString(188, y, label)
+        figure.drawString(x, y, label)
         figure.setFont("Helvetica", 10)
-        figure.drawString(188, y - 14, f"{100 * count / total:.2f}%  ({count:,})")
+        figure.drawString(x, y - 14, f"{100 * count / total:.2f}%  ({count:,})")
 
     figure.showPage()
     figure.save()

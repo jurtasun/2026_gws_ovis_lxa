@@ -43,20 +43,24 @@ def plot_milk_data(clean_data, key_to_plot, ax):
     values = [float(clean_data[i][key_to_plot].replace(",", ".")) for i in crotals]
     colors = [{"+": "green", "-": "red", 0: "lightblue"}[clean_data[i]["phen"]] for i in crotals]
 
-    bars = ax.bar(crotals, values, color=colors)
+    widths = [0.75 if clean_data[i]["phen"] != 0 else 0.25 for i in crotals]
+    bars = ax.bar(crotals, values, color=colors, width=widths)
 
     for i, bar in zip(crotals, bars):
         if clean_data[i]["phen"] != 0:
             ax.annotate(clean_data[i]["valgen"],
                         (bar.get_x() + bar.get_width()/2, bar.get_height()),
-                        xytext=(0, 10), textcoords="offset points",
-                        ha="center", va="center", fontsize=9, zorder=10,
+                        xytext=(0, 11), textcoords="offset points",
+                        ha="center", va="center", fontsize=10, zorder=10,
                         bbox=dict(facecolor="white", edgecolor="black", pad=2))
 
-    ax.set_xlabel("Crotal")
-    ax.set_ylabel(key_to_plot)
-    ax.tick_params(axis="x", labelrotation=75, labelsize=8)
+    ax.set_xlabel("Ear tag ID")
+    ax.set_ylabel("TIPO milk yield (L)", labelpad=1)
+    ax.tick_params(axis="y", pad=2)
+    ax.tick_params(axis="x", labelrotation=87, labelsize=9)
     ax.margins(x=0.005)
+    ax.spines["top"].set_visible(False)
+    ax.spines["right"].set_visible(False)
 
 def main():
     here = Path(__file__).resolve().parent
@@ -64,19 +68,19 @@ def main():
     clean_data = parse_cleanData(documentation / "cleanData2024.csv")
     pheno_dict = parse_phenotype_file(documentation / "00_parsing_dict_ids.txt")
 
-    # Add a new key to clean data to storey the milk +/- phenotype. Fill 0 by default.
-    for i in clean_data:
-        clean_data[i]["phen"] = 0
+    plot_data = {
+        crotal: {**animal, "phen": pheno_dict.get(crotal, 0)}
+        for crotal, animal in clean_data.items()
+    }
+    missing = pheno_dict.keys() - plot_data.keys()
+    if missing:
+        raise ValueError(f"Selected animals missing from milk records: {sorted(missing)}")
 
-    # Add the corresponding +/- phenotype from the phenotype file.
-    for i in pheno_dict:
-        clean_data[i]["phen"] = pheno_dict[i]
-
-    fig, ax = plt.subplots(figsize=(22, 12))
-    plot_milk_data(clean_data, "tipoULT", ax)
+    fig, ax = plt.subplots(figsize=(23, 12))
+    plot_milk_data(plot_data, "tipoULT", ax)
     fig.tight_layout()
-    fig.savefig(here / "0_tipoULT.pdf", bbox_inches="tight")
-    fig.savefig(here / "0_tipoULT.png", dpi=300, bbox_inches="tight")
+    fig.savefig(here / "0B_plot_gv.pdf", bbox_inches="tight")
+    fig.savefig(here / "0B_plot_gv.png", dpi=300, bbox_inches="tight")
     plt.close(fig)
 
 

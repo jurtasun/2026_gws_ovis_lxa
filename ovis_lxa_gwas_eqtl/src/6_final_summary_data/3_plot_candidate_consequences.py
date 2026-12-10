@@ -84,11 +84,6 @@ def main():
     figure.drawString(18, height - 26, "VEP consequences of candidate variants")
     figure.setFont("Helvetica", 10)
     figure.drawString(18, height - 44, f"Most severe consequence per record (n = {len(variants):,})")
-    for x, (label, color) in zip((18, 95, 266), palette):
-        figure.setFillColor(HexColor(color))
-        figure.rect(x, height - 67, 8, 8, fill=1, stroke=0)
-        figure.setFillColor(INK)
-        figure.drawString(x + 13, height - 67, label)
 
     rows = sorted(counts.items(), key=lambda row: (-sum(row[1].values()), ranks[row[0]]))
     largest = max(sum(row.values()) for _, row in rows)
@@ -121,8 +116,16 @@ def main():
         n = sum(classes_by_term.values())
         figure.setFillColor(INK)
         figure.drawString(x + 6, row_y - 3, f"{n:,} ({n / len(variants):.2%})")
+    legend_x = origin + 170
+    for index, (label, color) in enumerate(palette):
+        y = top - 78 - 15 * index
+        figure.setFillColor(HexColor(color))
+        figure.rect(legend_x, y, 8, 8, fill=1, stroke=0)
+        figure.setFillColor(INK)
+        figure.drawString(legend_x + 13, y, label)
+
     figure.setFont("Helvetica", 9)
-    figure.drawCentredString(origin + 147, 16, "Candidate variant records")
+    figure.drawCentredString(origin + 147, 16, "Number of candidate variants")
     export(figure, output)
 
 
