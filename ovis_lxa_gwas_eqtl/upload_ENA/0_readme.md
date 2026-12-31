@@ -11,7 +11,7 @@ Accession to cite in the paper: PRJEB... (study)
 Webin Portal: https://www.ebi.ac.uk/ena/submit/webin/
 
 Login: Webin-77930
-Password: ena.Final94
+Password: ena_Final94
 
 
 
@@ -39,6 +39,38 @@ mv md5chk.log ../../upload_ENA/ # keep it out of the upload folder
 Webin Portal > Register Study: title, abstract, release date (private until publication).
 -> gives PRJEB... immediately (cite in the paper).
 
+Study Name: Latxa_WGS_2026_Marengo
+Short descriptive title: Whole-genome sequencing of 22 Latxa dairy sheep with divergent milk yield.
+Detailed study abstract: Whole-genome sequencing (Illumina paired-end) of 22 Latxa dairy ewes (Ovis aries) from a commercial dairy farm in Navarra, Spain, selected for differing milk yields. This study contains the raw paired-end FASTQ files for all 22 animals. Reads were aligned to the ARS-UI_Ramb_v3.0 sheep reference genome.
+
+TYPE	ACCESSION	ALIAS
+PROJECT	PRJEB132954	b4ef7e14-7b9b-4753-bf95-d491de6f51f7
+SUBMISSION	ERA37916330	SUBMISSION-31-12-2026-08:58:30:347
+
+TYPE	ACCESSION	ALIAS
+SAMPLE	ERS33302208	OV-BEZ3615
+SAMPLE	ERS33302209	OV-BEZ3616
+SAMPLE	ERS33302210	OV-BEZ3617
+SAMPLE	ERS33302211	OV-BEZ3627
+SAMPLE	ERS33302212	OV-BEZ3633
+SAMPLE	ERS33302213	OV-BEZ3669
+SAMPLE	ERS33302214	OV-BEZ3670
+SAMPLE	ERS33302215	OV-BEZ3671
+SAMPLE	ERS33302216	OV-BEZ3672
+SAMPLE	ERS33302217	OV-BEZ3673
+SAMPLE	ERS33302218	OV-BEZ3674
+SAMPLE	ERS33302219	OV-BEZ3675
+SAMPLE	ERS33302220	OV-BEZ3676
+SAMPLE	ERS33302221	OV-BEZ3677
+SAMPLE	ERS33302222	OV-BEZ3678
+SAMPLE	ERS33302223	OV-BEZ3679
+SAMPLE	ERS33302224	OV-BEZ3680
+SAMPLE	ERS33302225	OV-BEZ3681
+SAMPLE	ERS33302226	OV-BEZ3682
+SAMPLE	ERS33302227	OV-BEZ3683
+SAMPLE	ERS33302228	OV-BEZ4136
+SAMPLE	ERS33302229	OV-BEZ4137
+SUBMISSION	ERA37916333	ena-SUBMISSION-TAB-31-12-2026-09:20:39:186-2905
 
 
 ## 4. Register samples (one per animal) .......................................
